@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iiDEX 2027 Judging System | International Innovation &amp; Design Expo 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            utem: {
+              navy: '#0B1F3A',
+              blue: '#163A6B',
+              gold: '#D97706',
+              amber: '#F59E0B',
+              slate: '#F8FAFC'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+
+    /* Interactive Rubric Score Buttons */
+    .score-pill {
+      transition: all 0.15s ease-in-out;
+    }
+    .score-pill.selected {
+      background-color: #0B1F3A;
+      color: #FFFFFF;
+      border-color: #0B1F3A;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(11, 31, 58, 0.25);
+    }
+
+    /* Official A4 Print Styles for Appointment Letter */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-letter-sheet, #printable-letter-sheet * {
+        visibility: visible !important;
+      }
+      #printable-letter-sheet {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 18mm !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-purple-200 selection:text-slate-900">
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL DIALOG (Credentials, Submission Result, Edit/Delete Confirm, Appointment Letter) -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="app-modal-body" class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-8">
+      <!-- Dynamic Content -->
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-white text-slate-900 shadow-md sticky top-0 z-40 border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20 sm:h-24">
+        <!-- Official iiDEX 2027 Vector Logo Lockup -->
+        <div class="flex items-center gap-3.5">
+          <svg viewBox="0 0 380 265" class="h-14 sm:h-16 w-auto shrink-0" xmlns="http://www.w3.org/2000/svg" aria-label="iiDEX 2027 International Innovation & Design Expo 2027">
+            <defs>
+              <linearGradient id="iidexBarGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#E11D48"/>
+                <stop offset="100%" stop-color="#931968"/>
+              </linearGradient>
+              <linearGradient id="iidexBlockGrad" x1="0%" y1="0%" x2="100%" y2="15%">
+                <stop offset="0%" stop-color="#9B1B68"/>
+                <stop offset="55%" stop-color="#6B1D7B"/>
+                <stop offset="100%" stop-color="#4A1D85"/>
+              </linearGradient>
+            </defs>
+            <!-- Top Emblem: 4 Cyan Pixel Tips + 4 Perspective Magenta-to-Purple Horizontal Bars -->
+            <polygon points="88,22 103,19 103,36 88,39" fill="#5BC8E8"/>
+            <polygon points="106,18 168,6 168,23 106,35" fill="url(#iidexBarGrad1)"/>
+
+            <polygon points="62,67 78,64 78,81 62,84" fill="#5BC8E8"/>
+            <polygon points="81,63 168,46 168,63 81,80" fill="url(#iidexBarGrad1)"/>
+
+            <polygon points="103,101 118,98 118,115 103,118" fill="#5BC8E8"/>
+            <polygon points="121,97 168,88 168,105 121,114" fill="url(#iidexBarGrad1)"/>
+
+            <polygon points="68,150 84,147 84,164 68,167" fill="#5BC8E8"/>
+            <polygon points="87,146 168,130 168,147 87,163" fill="url(#iidexBarGrad1)"/>
+
+            <!-- Main Angled Purple Block -->
+            <polygon points="168,6 258,-2 258,152 168,168" fill="url(#iidexBlockGrad)"/>
+            <!-- Inner White Vertical Cutout & Yellow Accent Bars -->
+            <polygon points="200,32 210,30 210,136 200,138" fill="#FACC15"/>
+            <polygon points="210,30 232,27 232,133 210,136" fill="#FFFFFF"/>
+            <polygon points="258,-2 271,-4 271,150 258,152" fill="#FACC15"/>
+
+            <!-- Bottom Typography Lockup -->
+            <rect x="30" y="182" width="335" height="3.5" rx="1.5" fill="#6B1D7B"/>
+            <circle cx="15" cy="183" r="6.5" fill="#6B1D7B"/>
+            <polygon points="8,195 21,195 18,225 5,225" fill="#6B1D7B"/>
+            <polygon points="31,185 56,185 46,256 21,256" fill="#6B1D7B"/>
+            <text x="64" y="224" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="2">DEX 2027</text>
+            <text x="58" y="239" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">NTERNATIONAL INNOVATION</text>
+            <text x="126" y="252" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">&amp; DESIGN EXPO 2027</text>
+            <rect x="18" y="256" width="347" height="3.5" rx="1.5" fill="#6B1D7B"/>
+          </svg>
+          <div class="hidden md:block border-l border-slate-200 pl-3.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#6B1D7B] block">Official Judging System</span>
+            <span class="text-xs text-slate-500">International Innovation &amp; Design Expo 2027</span>
+          </div>
+        </div>
+
+        <!-- Connection Badge & Active User Controls -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <span id="cloud-status-pill" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="cloud-status-text">Cloud Live</span>
+          </span>
+
+          <div id="header-user-box" class="hidden items-center gap-3">
+            <div class="text-right hidden md:block">
+              <p id="header-user-name" class="text-sm font-bold text-slate-900 leading-tight"></p>
+              <p id="header-user-role" class="text-xs text-[#6B1D7B] font-semibold"></p>
+            </div>
+            <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- LOADING OVERLAY -->
+    <div id="screen-loading" class="flex flex-col items-center justify-center py-24 text-center">
+      <div class="w-12 h-12 border-4 border-[#6B1D7B] border-t-amber-500 rounded-full animate-spin mb-4"></div>
+      <h2 class="text-base sm:text-lg font-bold text-slate-800">Initializing iiDEX 2027 Judging Portal...</h2>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Synchronizing with Firebase Cloud Firestore</p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: AUTHENTICATION (JURY PORTAL & ADMIN PORTAL)                 -->
+    <!-- ===================================================================== -->
+    <section id="screen-auth" class="hidden">
+      <!-- Official iiDEX 2027 Hero Banner -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md mb-8 border border-slate-200 flex flex-col md:flex-row items-center gap-6">
+        <div class="bg-[#FAF5FF] border border-purple-100 rounded-2xl p-4 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 380 265" class="h-28 sm:h-32 w-auto" xmlns="http://www.w3.org/2000/svg" aria-label="iiDEX 2027 Logo">
+            <defs>
+              <linearGradient id="heroBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#E11D48"/>
+                <stop offset="100%" stop-color="#931968"/>
+              </linearGradient>
+              <linearGradient id="heroBlockGrad" x1="0%" y1="0%" x2="100%" y2="15%">
+                <stop offset="0%" stop-color="#9B1B68"/>
+                <stop offset="55%" stop-color="#6B1D7B"/>
+                <stop offset="100%" stop-color="#4A1D85"/>
+              </linearGradient>
+            </defs>
+            <polygon points="88,22 103,19 103,36 88,39" fill="#5BC8E8"/>
+            <polygon points="106,18 168,6 168,23 106,35" fill="url(#heroBarGrad)"/>
+            <polygon points="62,67 78,64 78,81 62,84" fill="#5BC8E8"/>
+            <polygon points="81,63 168,46 168,63 81,80" fill="url(#heroBarGrad)"/>
+            <polygon points="103,101 118,98 118,115 103,118" fill="#5BC8E8"/>
+            <polygon points="121,97 168,88 168,105 121,114" fill="url(#heroBarGrad)"/>
+            <polygon points="68,150 84,147 84,164 68,167" fill="#5BC8E8"/>
+            <polygon points="87,146 168,130 168,147 87,163" fill="url(#heroBarGrad)"/>
+            <polygon points="168,6 258,-2 258,152 168,168" fill="url(#heroBlockGrad)"/>
+            <polygon points="200,32 210,30 210,136 200,138" fill="#FACC15"/>
+            <polygon points="210,30 232,27 232,133 210,136" fill="#FFFFFF"/>
+            <polygon points="258,-2 271,-4 271,150 258,152" fill="#FACC15"/>
+            <rect x="30" y="182" width="335" height="3.5" rx="1.5" fill="#6B1D7B"/>
+            <circle cx="15" cy="183" r="6.5" fill="#6B1D7B"/>
+            <polygon points="8,195 21,195 18,225 5,225" fill="#6B1D7B"/>
+            <polygon points="31,185 56,185 46,256 21,256" fill="#6B1D7B"/>
+            <text x="64" y="224" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="2">DEX 2027</text>
+            <text x="58" y="239" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">NTERNATIONAL INNOVATION</text>
+            <text x="126" y="252" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">&amp; DESIGN EXPO 2027</text>
+            <rect x="18" y="256" width="347" height="3.5" rx="1.5" fill="#6B1D7B"/>
+          </svg>
+        </div>
+        <div class="flex-1 text-center md:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-[#6B1D7B] text-xs font-bold mb-2.5">
+            <i class="fa-solid fa-award"></i> International Innovation &amp; Design Expo 2027
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
+            iiDEX 2027 Innovation Judging System
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Welcome to the official evaluation platform for the <strong>International Innovation &amp; Design Expo 2027 (iiDEX 2027)</strong>. Register as an appointed Jury Panel Member to obtain your sequential Jury ID (<span class="font-mono text-[#6B1D7B] font-bold">JFx</span> for Face-to-Face / <span class="font-mono text-[#6B1D7B] font-bold">JOx</span> for Online) and credentials, or sign in to the Admin console.
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Authentication Card -->
+      <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <!-- Primary Portal Switcher -->
+        <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-100">
+          <button type="button" onclick="switchPrimaryPortal('jury')" id="primary-tab-jury" class="py-4 px-4 text-xs sm:text-sm font-extrabold text-[#0B1F3A] bg-white border-b-2 border-[#6B1D7B] flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-gavel text-[#6B1D7B]"></i>
+            <span>Jury Portal</span>
+          </button>
+          <button type="button" onclick="switchPrimaryPortal('admin')" id="primary-tab-admin" class="py-4 px-4 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-user-shield text-[#6B1D7B]"></i>
+            <span>Admin Portal</span>
+          </button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PORTAL A: JURY PORTAL (SIGN IN & REGISTRATION)                  -->
+        <!-- =============================================================== -->
+        <div id="portal-body-jury" class="p-6 sm:p-8">
+          <!-- Jury Sub-Tabs -->
+          <div class="flex p-1 bg-slate-100 rounded-xl mb-6">
+            <button type="button" onclick="switchJurySubTab('signin')" id="jury-subtab-signin" class="flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0B1F3A] shadow-sm transition">
+              Jury Sign In
+            </button>
+            <button type="button" onclick="switchJurySubTab('register')" id="jury-subtab-register" class="flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              New Jury Registration
+            </button>
+          </div>
+
+          <!-- JURY SIGN IN FORM -->
+          <div id="jury-form-signin">
+            <div class="mb-5">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Jury Panel Sign In</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Enter your registered email address and generated password to access your evaluation workspace.</p>
+            </div>
+
+            <form onsubmit="handleJurySignIn(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Registered Email Address</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-envelope"></i></span>
+                  <input type="email" id="jury-login-email" required placeholder="name@institution.edu" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] focus:border-[#6B1D7B] outline-none text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Generated Jury Password</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                  <input type="password" id="jury-login-password" required placeholder="Enter your 8-character password" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] focus:border-[#6B1D7B] outline-none text-sm" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Sign In to Judging Portal</span>
+              </button>
+            </form>
+
+            <!-- Dummy Demo Sandbox Accounts (Strictly Dummy Accounts - Never Real Registered Juries) -->
+            <div class="mt-6 pt-5 border-t border-slate-200">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sandbox Demo Preview (Dummy Accounts)</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">Test Mode</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" onclick="loginAsDummyDemo('F2F')" class="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-300 text-left transition flex items-center justify-between">
+                  <div>
+                    <span class="block text-xs font-bold text-slate-900">Demo Jury F2F</span>
+                    <span class="block text-[11px] text-slate-500 font-mono">ID: JF-DEMO &bull; Face-to-Face</span>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-[#6B1D7B] text-xs"></i>
+                </button>
+                <button type="button" onclick="loginAsDummyDemo('Online')" class="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 text-left transition flex items-center justify-between">
+                  <div>
+                    <span class="block text-xs font-bold text-slate-900">Demo Jury Online</span>
+                    <span class="block text-[11px] text-slate-500 font-mono">ID: JO-DEMO &bull; Online</span>
+                  </div>
+                  <i class="fa-solid fa-arrow-right text-sky-600 text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- NEW JURY REGISTRATION FORM -->
+          <div id="jury-form-register" class="hidden">
+            <div class="mb-5">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Jury Panel Registration</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Complete your profile below. The system will automatically generate your sequential Jury ID (<span class="font-mono font-bold text-[#0B1F3A]">JFx</span> / <span class="font-mono font-bold text-[#0B1F3A]">JOx</span>) and unique password.</p>
+            </div>
+
+            <form id="form-register-jury" onsubmit="handleJuryRegistration(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Full Name (with Title) <span class="text-rose-500">*</span></label>
+                <input type="text" id="reg-jury-name" required placeholder="e.g., Assoc. Prof. Dr. Ahmad bin Ismail" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+              </div>
+
+              <!-- UTeM Staff Conditional Check -->
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="reg-is-utem" onchange="toggleUtemFacultySelect()" class="w-4 h-4 rounded text-[#6B1D7B] focus:ring-[#6B1D7B]" />
+                  <span class="text-xs sm:text-sm font-bold text-slate-800">I am a Staff Member of Universiti Teknikal Malaysia Melaka (UTeM)</span>
+                </label>
+
+                <div id="reg-utem-faculty-box" class="hidden mt-3">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Select UTeM Faculty <span class="text-rose-500">*</span></label>
+                  <select id="reg-jury-faculty" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none">
+                    <option value="">-- Choose UTeM Faculty --</option>
+                    <option value="FTMK - Faculty of Information and Communication Technology">FTMK - Faculty of Information and Communication Technology</option>
+                    <option value="FKE - Faculty of Electrical Technology and Engineering">FKE - Faculty of Electrical Technology and Engineering</option>
+                    <option value="FKEKK - Faculty of Electronics and Computer Technology and Engineering">FKEKK - Faculty of Electronics and Computer Technology and Engineering</option>
+                    <option value="FKM - Faculty of Mechanical Technology and Engineering">FKM - Faculty of Mechanical Technology and Engineering</option>
+                    <option value="FKP - Faculty of Industrial and Manufacturing Technology and Engineering">FKP - Faculty of Industrial and Manufacturing Technology and Engineering</option>
+                    <option value="FTKIP - Faculty of Technology Management and Technopreneurship">FTKIP - Faculty of Technology Management and Technopreneurship</option>
+                    <option value="FTKEE - Faculty of Electrical and Electronic Engineering Technology">FTKEE - Faculty of Electrical and Electronic Engineering Technology</option>
+                    <option value="FTKM - Faculty of Mechanical Engineering Technology">FTKM - Faculty of Mechanical Engineering Technology</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Institution / Organization <span class="text-rose-500">*</span></label>
+                  <input type="text" id="reg-jury-institution" required placeholder="e.g., Universiti Teknikal Malaysia Melaka" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Department / Unit <span class="text-rose-500">*</span></label>
+                  <input type="text" id="reg-jury-department" required placeholder="e.g., Department of Intelligent Computing" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Area of Expertise <span class="text-rose-500">*</span></label>
+                <input type="text" id="reg-jury-expertise" required placeholder="e.g., Artificial Intelligence, IoT, Green Energy, Biomedical" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Official Email Address <span class="text-rose-500">*</span></label>
+                  <input type="email" id="reg-jury-email" required placeholder="e.g., name@institution.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Phone Number (WhatsApp) <span class="text-rose-500">*</span></label>
+                  <input type="tel" id="reg-jury-phone" required placeholder="e.g., +6012-3456789" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">Evaluation Mode <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="reg-jury-mode" value="F2F" checked class="peer sr-only" />
+                    <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-[#0B1F3A] peer-checked:bg-slate-50 transition flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-purple-100 text-[#6B1D7B] flex items-center justify-center font-bold"><i class="fa-solid fa-people-arrows"></i></div>
+                      <div>
+                        <span class="block text-xs sm:text-sm font-extrabold text-slate-900">Face-to-Face (F2F)</span>
+                        <span class="block text-[11px] text-slate-500">Generates ID: <strong class="font-mono text-[#0B1F3A]">JF1, JF2...</strong></span>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="cursor-pointer">
+                    <input type="radio" name="reg-jury-mode" value="Online" class="peer sr-only" />
+                    <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-[#0B1F3A] peer-checked:bg-slate-50 transition flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold"><i class="fa-solid fa-video"></i></div>
+                      <div>
+                        <span class="block text-xs sm:text-sm font-extrabold text-slate-900">Online Evaluation</span>
+                        <span class="block text-[11px] text-slate-500">Generates ID: <strong class="font-mono text-[#0B1F3A]">JO1, JO2...</strong></span>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-[#6B1D7B] hover:bg-[#531561] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-id-card"></i>
+                <span>Complete Registration &amp; Generate Credentials</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PORTAL B: ADMIN PORTAL (SIGN IN & MASTER-KEY REGISTRATION)      -->
+        <!-- =============================================================== -->
+        <div id="portal-body-admin" class="p-6 sm:p-8 hidden">
+          <!-- Admin Sub-Tabs -->
+          <div class="flex p-1 bg-slate-100 rounded-xl mb-6">
+            <button type="button" onclick="switchAdminSubTab('signin')" id="admin-subtab-signin" class="flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0B1F3A] shadow-sm transition">
+              Admin Sign In
+            </button>
+            <button type="button" onclick="switchAdminSubTab('register')" id="admin-subtab-register" class="flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Register Admin
+            </button>
+          </div>
+
+          <!-- ADMIN SIGN IN FORM -->
+          <div id="admin-form-signin">
+            <div class="mb-5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-[#6B1D7B] mb-2">Authorized Admin Access Only</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Admin Sign In</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Only registered Admins can access the iiDEX 2027 Admin Dashboard.</p>
+            </div>
+
+            <form onsubmit="handleAdminSignIn(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Registered Admin Email</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-envelope"></i></span>
+                  <input type="email" id="admin-login-email" required placeholder="admin@utem.edu.my" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Admin Password</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-key"></i></span>
+                  <input type="password" id="admin-login-password" required placeholder="Enter your admin password" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Sign In to Admin Dashboard</span>
+              </button>
+            </form>
+
+            <div class="mt-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2">
+              <span>First-time Admin setup? Register your admin account first.</span>
+              <button type="button" onclick="switchAdminSubTab('register')" class="font-bold text-[#6B1D7B] hover:underline shrink-0">Register Admin &rarr;</button>
+            </div>
+          </div>
+
+          <!-- REGISTER ADMIN FORM (PROTECTED BY ORGANIZER MASTER KEY) -->
+          <div id="admin-form-register" class="hidden">
+            <div class="mb-5">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Register Admin Account</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Requires the official <strong>Organizer Master Key</strong> to authorize Admin access.</p>
+            </div>
+
+            <form id="form-register-admin" onsubmit="handleAdminRegistration(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+                <input type="text" id="reg-admin-name" required placeholder="e.g., Prof. Dr. Zulkifli Mohd Rosli" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Official Email Address <span class="text-rose-500">*</span></label>
+                <input type="email" id="reg-admin-email" required placeholder="e.g., admin@utem.edu.my" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Create Admin Password <span class="text-rose-500">*</span></label>
+                <input type="password" id="reg-admin-password" required minlength="6" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none text-sm" />
+              </div>
+
+              <div class="bg-purple-50 border border-purple-200 rounded-xl p-3.5">
+                <label class="block text-xs font-bold text-[#6B1D7B] mb-1">
+                  <i class="fa-solid fa-lock mr-1"></i> Organizer Master Key <span class="text-rose-500">*</span>
+                </label>
+                <input type="password" id="reg-admin-masterkey" required placeholder="Enter Organizer Master Key" class="w-full px-3.5 py-2 rounded-xl border border-purple-300 bg-white text-sm font-mono focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+                <p class="text-[11px] text-purple-900 mt-1">Default setup key: <code class="font-mono font-bold bg-purple-200/70 px-1.5 py-0.5 rounded">IIDEX2027-MASTER</code> (modifiable in Admin Settings).</p>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-[#6B1D7B] hover:bg-[#531561] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-check"></i>
+                <span>Verify Master Key &amp; Register Admin</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: JURY DASHBOARD & OFFICIAL 100-MARK EVALUATION RUBRIC        -->
+    <!-- (NO AWARD SCALES OR MEDAL BRACKETS DISPLAYED ANYWHERE IN THIS VIEW)   -->
+    <!-- ===================================================================== -->
+    <section id="screen-jury" class="hidden space-y-6">
+      <!-- Jury Profile & Completion Status Header -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-4">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0B1F3A] text-amber-400 flex flex-col items-center justify-center font-extrabold shadow-md shrink-0">
+              <span class="text-[10px] uppercase tracking-wider text-slate-300">Jury ID</span>
+              <span id="jd-jury-id" class="text-base sm:text-lg font-mono">JF1</span>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 id="jd-jury-name" class="text-lg sm:text-xl font-extrabold text-slate-900">Jury Name</h1>
+                <span id="jd-jury-mode" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-[#6B1D7B]">Face-to-Face</span>
+              </div>
+              <p id="jd-jury-inst" class="text-xs sm:text-sm text-slate-600 mt-0.5">Institution &amp; Faculty</p>
+              <p id="jd-jury-exp" class="text-xs text-slate-500 mt-0.5">Expertise: -</p>
+            </div>
+          </div>
+
+          <!-- Progress Bar & Auto-Unlock Letter of Appointment -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <div class="min-w-[180px]">
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>Assigned Progress</span>
+                <span id="jd-progress-fraction">0 / 0</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="jd-progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="jd-progress-hint" class="text-[11px] text-slate-500 mt-1">Complete all assigned projects to unlock letter</p>
+            </div>
+
+            <button type="button" id="btn-generate-appointment" onclick="openAppointmentLetter()" disabled class="px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed bg-slate-200 text-slate-500 shrink-0">
+              <i class="fa-solid fa-file-signature"></i>
+              <span>Generate Letter of Appointment</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Workspace: Assigned Projects (Left) & Official Rubric Form (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: ASSIGNED PROJECTS / PARTICIPANTS -->
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
+              <i class="fa-solid fa-clipboard-list text-[#6B1D7B]"></i>
+              <span>Assigned Projects</span>
+            </h2>
+            <span id="jd-assigned-badge" class="px-2.5 py-0.5 text-xs font-extrabold rounded-full bg-slate-100 text-slate-800">0</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Click an assigned participant project below or enter a Project ID directly in the evaluation form.</p>
+
+          <div id="jd-assigned-list" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: OFFICIAL iiDEX 2027 SCORING RUBRIC (100 MARKS) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#6B1D7B]">Official Evaluation Instrument</span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">iiDEX 2027 Innovation Rubric (100 Marks)</h2>
+              </div>
+
+              <!-- Numeric Live Score Counter (Shown only if showScoreToJury is enabled) -->
+              <div id="jd-live-score-card" class="px-4 py-2 rounded-xl bg-[#0B1F3A] text-white text-right">
+                <span class="text-[10px] uppercase tracking-wider text-slate-300 block">Calculated Total</span>
+                <span id="jd-live-score-value" class="text-xl font-extrabold text-amber-400">0</span>
+                <span class="text-xs text-slate-300">/ 100</span>
+              </div>
+            </div>
+
+            <!-- Project ID Selection / Manual Entry -->
+            <div class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Select Assigned Project / Participant <span class="text-rose-500">*</span></label>
+                <select id="rubric-project-dropdown" onchange="handleProjectDropdownChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-[#6B1D7B] outline-none">
+                  <option value="">-- Choose Assigned Project --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Or Enter Project ID Manually <span class="text-rose-500">*</span></label>
+                <input type="text" id="rubric-project-input" oninput="handleProjectInputChange(this.value)" placeholder="e.g., IIDEX-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+              </div>
+            </div>
+
+            <!-- Selected Project Info Banner -->
+            <div id="rubric-selected-banner" class="hidden mt-3 p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-xs sm:text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span id="banner-proj-id" class="font-mono font-bold text-[#0B1F3A] bg-purple-200/80 px-2 py-0.5 rounded">IIDEX-001</span>
+                  <span id="banner-proj-title" class="font-bold text-slate-900 ml-1.5">Project Title</span>
+                </div>
+                <span id="banner-proj-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Pending</span>
+              </div>
+              <p class="text-slate-600 mt-1 text-xs">Presenter / Team: <strong id="banner-proj-leader" class="text-slate-800">-</strong> &bull; Category: <strong id="banner-proj-cat" class="text-slate-800">-</strong></p>
+            </div>
+          </div>
+
+          <!-- 10 Rubric Criteria Form -->
+          <form id="form-evaluation-rubric" onsubmit="handleSubmitEvaluation(event)" class="p-5 sm:p-6 space-y-6">
+            <div id="rubric-criteria-list" class="space-y-6">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Jury Feedback -->
+            <div class="pt-4 border-t border-slate-200">
+              <label class="block text-sm font-bold text-slate-800 mb-1">Evaluation Remarks / Comments (Optional)</label>
+              <textarea id="rubric-remarks" rows="2" placeholder="Provide constructive feedback for the innovation team..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none"></textarea>
+            </div>
+
+            <!-- Submit Footer -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
+              <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-info text-[#6B1D7B]"></i>
+                <span>All 10 items (1–10 marks each) must be scored prior to submission.</span>
+              </p>
+              <button type="submit" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Submit Evaluation Marks</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: ADMIN DASHBOARD                                             -->
+    <!-- ===================================================================== -->
+    <section id="screen-admin" class="hidden space-y-6">
+      <!-- Admin Summary Header -->
+      <div class="bg-gradient-to-r from-[#0B1F3A] via-[#163A6B] to-[#6B1D7B] text-white rounded-2xl p-6 shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 text-amber-300 border border-white/20">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Admin Control Panel
+            </span>
+            <h1 class="text-xl sm:text-2xl font-extrabold mt-2">iiDEX 2027 Admin Operations Dashboard</h1>
+            <p class="text-xs sm:text-sm text-slate-200">Multi-jury average calculation, medal classification, participant management, Teams Sheet sync &amp; access governance.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-2.5 border border-white/10">
+              <span id="admin-stat-juries" class="block text-xl sm:text-2xl font-extrabold text-amber-400">0</span>
+              <span class="text-[11px] text-slate-200">Registered Juries</span>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-2.5 border border-white/10">
+              <span id="admin-stat-projects" class="block text-xl sm:text-2xl font-extrabold text-sky-300">0</span>
+              <span class="text-[11px] text-slate-200">Participants</span>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-2.5 border border-white/10">
+              <span id="admin-stat-evals" class="block text-xl sm:text-2xl font-extrabold text-emerald-300">0</span>
+              <span class="text-[11px] text-slate-200">Evaluations</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin 4 Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+        <button type="button" onclick="switchAdminWorkspaceTab('analysis')" id="admintab-btn-analysis" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0B1F3A] text-white transition flex items-center gap-2">
+          <i class="fa-solid fa-chart-column"></i>
+          <span>Score Analysis &amp; Participant Averages</span>
+        </button>
+        <button type="button" onclick="switchAdminWorkspaceTab('mapping')" id="admintab-btn-mapping" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-diagram-project"></i>
+          <span>Participant Management &amp; Jury Mapping</span>
+        </button>
+        <button type="button" onclick="switchAdminWorkspaceTab('directory')" id="admintab-btn-directory" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-users-rectangle"></i>
+          <span>Registered Juries Directory</span>
+        </button>
+        <button type="button" onclick="switchAdminWorkspaceTab('settings')" id="admintab-btn-settings" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Admin Settings &amp; Appointment Template</span>
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- ADMIN TAB 1: PARTICIPANT AVERAGE SUMMARY & DETAILED SCORE FILTER  -->
+      <!-- ================================================================= -->
+      <div id="admin-workspace-analysis" class="space-y-6">
+        <!-- Multi-Filter Bar & Microsoft Teams / CSV Actions -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Evaluation Analytics &amp; Multi-Jury Aggregation</h2>
+              <p class="text-xs text-slate-500">Automatically aggregates multiple jury evaluations (2–3 juries per participant) and computes the official average score and medal classification.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="admin-teams-anchor" href="https://teams.microsoft.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-brands fa-microsoft"></i>
+                <span>Open Teams Sheet</span>
+              </a>
+              <button type="button" onclick="exportAverageSummaryCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>Export Averages CSV</span>
+              </button>
+              <button type="button" onclick="exportDetailedEvaluationsCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-table"></i>
+                <span>Export All Scores CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Dropdowns -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter by Project / Participant</label>
+              <select id="admin-filter-project" onchange="renderAdminAnalysis()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                <option value="ALL">All Projects / Participants</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter by Jury Panel</label>
+              <select id="admin-filter-jury" onchange="renderAdminAnalysis()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                <option value="ALL">All Juries</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter by Evaluation Mode</label>
+              <select id="admin-filter-mode" onchange="renderAdminAnalysis()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                <option value="ALL">All Modes (F2F &amp; Online)</option>
+                <option value="F2F">Face-to-Face (F2F)</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filter by Medal Classification</label>
+              <select id="admin-filter-medal" onchange="renderAdminAnalysis()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                <option value="ALL">All Classifications</option>
+                <option value="Gold Medal">Gold Medal (80–100)</option>
+                <option value="Silver Medal">Silver Medal (70–79)</option>
+                <option value="Bronze Medal">Bronze Medal (60–69)</option>
+                <option value="Certificate of Participation">Certificate (&lt; 60)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLE 1: PARTICIPANT AVERAGE SCORE SUMMARY (MULTI-JURY MEAN) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Participant Average Score Summary (Multi-Jury Aggregation)</h3>
+              <p class="text-xs text-slate-500">Displays all assigned jury scores per participant, calculated mean score, and official medal classification.</p>
+            </div>
+            <span id="admin-avg-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#0B1F3A] text-amber-400">0 Participants</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Project ID</th>
+                  <th class="py-3 px-4 font-bold">Innovation Title &amp; Presenter</th>
+                  <th class="py-3 px-4 font-bold text-center">Mode</th>
+                  <th class="py-3 px-4 font-bold">Individual Jury Scores</th>
+                  <th class="py-3 px-4 font-bold text-center">Juries Count</th>
+                  <th class="py-3 px-4 font-bold text-center">Average Score</th>
+                  <th class="py-3 px-4 font-bold">Official Medal Tier</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-participant-averages" class="divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABLE 2: INDIVIDUAL JURY EVALUATION SUBMISSIONS -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Individual Jury Evaluation Submissions</h3>
+              <p class="text-xs text-slate-500">Granular breakdown of every submitted rubric evaluation across all juries.</p>
+            </div>
+            <span id="admin-eval-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800">0 Submissions</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Project ID</th>
+                  <th class="py-3 px-4 font-bold">Innovation Title</th>
+                  <th class="py-3 px-4 font-bold">Jury Panel</th>
+                  <th class="py-3 px-4 font-bold">Mode</th>
+                  <th class="py-3 px-4 font-bold text-center">Total Score</th>
+                  <th class="py-3 px-4 font-bold">Medal Tier</th>
+                  <th class="py-3 px-4 font-bold">Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-individual-evals" class="divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- ADMIN TAB 2: PARTICIPANT MANAGEMENT & JURY MAPPING                -->
+      <!-- ================================================================= -->
+      <div id="admin-workspace-mapping" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Dropdown Mapping Interface -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5 h-fit">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#6B1D7B]">Panel Assignment</span>
+            <h2 class="text-lg font-extrabold text-slate-900">Assign Participants to Juries</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Select a registered jury panel member and assign or remove participant projects.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">1. Select Registered Jury <span class="text-rose-500">*</span></label>
+              <select id="map-select-jury" onchange="renderSelectedJuryAssignments()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:ring-2 focus:ring-[#6B1D7B] outline-none">
+                <option value="">-- Choose a Jury Panel Member --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Select Participant / Project to Assign</label>
+              <div class="flex gap-2">
+                <select id="map-select-project" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none">
+                  <option value="">-- Choose Participant Project --</option>
+                </select>
+                <button type="button" onclick="assignProjectToJury()" class="px-4 py-2.5 rounded-xl bg-[#6B1D7B] hover:bg-[#531561] text-white text-xs font-bold transition shrink-0">
+                  <i class="fa-solid fa-plus mr-1"></i> Assign
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+              <h3 class="text-xs font-bold text-slate-700 uppercase mb-2.5">Assigned Participants for Selected Jury:</h3>
+              <div id="map-assigned-container" class="space-y-2">
+                <p class="text-xs text-slate-400 italic">Select a jury above to view or remove assigned participants.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add, Edit & Delete Participant / Innovation Project -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Participant Registry</span>
+            <h2 class="text-lg font-extrabold text-slate-900">Add, Edit or Delete Participant / Project</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Add new innovation entries, or click <strong>Edit</strong> / <strong>Delete</strong> on any entry below if entered wrongly.</p>
+          </div>
+
+          <form onsubmit="handleCreateProject(event)" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Project ID <span class="text-rose-500">*</span></label>
+                <input type="text" id="add-proj-id" required placeholder="e.g., IIDEX-006" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Evaluation Mode <span class="text-rose-500">*</span></label>
+                <select id="add-proj-mode" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="F2F">Face-to-Face (F2F)</option>
+                  <option value="Online">Online</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Product / Innovation Title <span class="text-rose-500">*</span></label>
+              <input type="text" id="add-proj-title" required placeholder="e.g., Autonomous Solar Water Purifier" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Presenter / Team Name <span class="text-rose-500">*</span></label>
+                <input type="text" id="add-proj-leader" required placeholder="e.g., Dr. Daniel Tan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Category / Faculty <span class="text-rose-500">*</span></label>
+                <input type="text" id="add-proj-category" required placeholder="e.g., Green Technology" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-folder-plus"></i>
+              <span>Add Participant / Project</span>
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-700 uppercase mb-2.5">Registered Participants / Projects (<span id="admin-proj-count">0</span>)</h3>
+            <div id="admin-proj-list" class="max-h-72 overflow-y-auto space-y-2 pr-1">
+              <!-- Populated dynamically with Edit & Delete buttons -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- ADMIN TAB 3: REGISTERED JURIES DIRECTORY                          -->
+      <!-- ================================================================= -->
+      <div id="admin-workspace-directory" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Registered Juries Directory &amp; Credentials</h2>
+            <p class="text-xs text-slate-500">Private Admin view of all registered F2F (<span class="font-mono font-bold">JFx</span>) and Online (<span class="font-mono font-bold">JOx</span>) jury panel members.</p>
+          </div>
+          <button type="button" onclick="exportJuryDirectoryCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Export Jury Directory CSV</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">Jury ID</th>
+                <th class="py-3 px-4 font-bold">Full Name &amp; Expertise</th>
+                <th class="py-3 px-4 font-bold">Institution / Faculty</th>
+                <th class="py-3 px-4 font-bold">Email &amp; Phone</th>
+                <th class="py-3 px-4 font-bold">Mode</th>
+                <th class="py-3 px-4 font-bold">Password</th>
+                <th class="py-3 px-4 font-bold text-center">Assigned Progress</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-jury-directory" class="divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- ADMIN TAB 4: ADMIN SETTINGS & APPOINTMENT LETTER TEMPLATE         -->
+      <!-- ================================================================= -->
+      <div id="admin-workspace-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Column 1: Score Visibility, Teams Link & Admin Access Governance -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Score Visibility &amp; Teams Sheet Link</h2>
+              <p class="text-xs text-slate-500">Control whether numeric scores are shown to juries upon submission or kept hidden for Admin review only.</p>
+            </div>
+
+            <!-- Score Visibility Toggle -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Show Numeric Score to Juries</h3>
+                <p id="settings-visibility-caption" class="text-xs text-slate-600 mt-0.5">Visible (Numeric Score Only — No Medal Tiers Shown)</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="settings-toggle-visibility" onchange="saveSystemConfig()" class="sr-only peer" checked>
+                <div class="w-12 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+              </label>
+            </div>
+
+            <!-- Teams Sheet URL -->
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-slate-700">Microsoft Teams Sheet URL</label>
+              <div class="flex gap-2">
+                <input type="url" id="settings-teams-url" placeholder="https://teams.microsoft.com/..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+                <button type="button" onclick="saveSystemConfig()" class="px-4 py-2.5 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold hover:bg-[#163A6B] transition">
+                  Save URL
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Access Management -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Admin Access &amp; Organizer Master Key</h2>
+              <p class="text-xs text-slate-500">Manage the Organizer Master Key required to register new Admin accounts.</p>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-slate-700">Organizer Master Key</label>
+              <div class="flex gap-2">
+                <input type="text" id="settings-master-key" value="IIDEX2027-MASTER" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs sm:text-sm focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+                <button type="button" onclick="saveSystemConfig()" class="px-4 py-2.5 rounded-xl bg-[#6B1D7B] hover:bg-[#531561] text-white text-xs font-bold transition">
+                  Update Key
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <h3 class="text-xs font-bold text-slate-700 uppercase mb-2">Registered Admins (<span id="admin-accounts-count">0</span>)</h3>
+              <div id="admin-accounts-list" class="space-y-1.5 max-h-40 overflow-y-auto">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Letter of Appointment Signature & Template -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4 h-fit">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Official Letter of Appointment Template</h2>
+            <p class="text-xs text-slate-500">Upload the authorized Admin / Chair signature image. It will automatically appear on every jury's Letter of Appointment once they complete all assigned evaluations.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Official Reference Number</label>
+              <input type="text" id="settings-letter-ref" value="iiDEX2027/ADMIN/JURY/01" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Signatory Name &amp; Title (Separate with | )</label>
+              <input type="text" id="settings-letter-signer" value="PROF. DR. ZULKIFLI BIN MOHD ROSLI | Admin &amp; Judging Secretariat, iiDEX 2027" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Upload Authorized Signature Image (PNG / JPG)</label>
+              <input type="file" accept="image/*" onchange="handleSignatureFileUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-100 file:text-[#6B1D7B] hover:file:bg-purple-200 cursor-pointer" />
+              <div class="mt-2.5 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-between">
+                <span id="settings-sig-status" class="text-xs text-slate-500">Default Digital Signature Active</span>
+                <img id="settings-sig-preview" src="" alt="Signature Preview" class="h-12 object-contain hidden" />
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="saveSystemConfig()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white text-xs font-bold transition">
+                Save Template Settings
+              </button>
+              <button type="button" onclick="previewAppointmentTemplate()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">
+                Preview Letter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>&copy; 2027 iiDEX 2027 Judging Secretariat &bull; International Innovation &amp; Design Expo 2027.</p>
+      <p>Official Innovation &amp; Design Evaluation Platform</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE v10 MODULAR CLOUD FIRESTORE + APPLICATION LOGIC              -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Exact Firebase Configuration for iidex-2027-utem
+    const firebaseConfig = {
+      apiKey: "AIzaSyARW1dfL652E-g8FuLA2mLDDLwObIAPyKk",
+      authDomain: "iidex-2027-utem.firebaseapp.com",
+      projectId: "iidex-2027-utem",
+      storageBucket: "iidex-2027-utem.firebasestorage.app",
+      messagingSenderId: "519031524351",
+      appId: "1:519031524351:web:d2193375ede0b0d7b975ca",
+      measurementId: "G-YCP8TB2DN8"
+    };
+
+    let db = null;
+    let isCloudConnected = false;
+
+    // =========================================================================
+    // OFFICIAL iiDEX 2027 EVALUATION RUBRIC (10 ITEMS = 100 MARKS)
+    // =========================================================================
+    const RUBRIC_ITEMS = [
+      {
+        id: 'c1',
+        group: '1. Inventiveness, Novelty & Originality (10 Marks)',
+        title: 'Inventiveness, Novelty & Originality',
+        max: 10,
+        expectation: 'Originality of the innovation, high level of newness in design/process incorporated in the developed solution/technology, and superiority over prior art.',
+        s1_3: '1–3: Lacks information in terms of novelty and fundamentally',
+        s4_7: '4–7: Good information in terms of novelty and fundamentally',
+        s8_10: '8–10: Abundance information in terms of novelty and fundamentally'
+      },
+      {
+        id: 'c2',
+        group: '2. Problem Solving Ability (10 Marks)',
+        title: 'Problem Solving Ability',
+        max: 10,
+        expectation: 'Usefulness in solving practical problems across local, regional, national, or global scales.',
+        s1_3: '1–3: Local / basic usefulness in solving problem',
+        s4_7: '4–7: Regional problem',
+        s8_10: '8–10: Country and global problem'
+      },
+      {
+        id: 'c3a',
+        group: '3. Readiness of Innovation (20 Marks)',
+        title: '3a. Market Readiness of Finished Article',
+        max: 10,
+        expectation: 'Status of finished article readiness for market deployment.',
+        s1_3: '1–3: Bench scale',
+        s4_7: '4–7: Pilot scale',
+        s8_10: '8–10: Industrial scale'
+      },
+      {
+        id: 'c3b',
+        group: '3. Readiness of Innovation (20 Marks)',
+        title: '3b. Functionality of the Article',
+        max: 10,
+        expectation: 'Operational reliability and performance stability of the prototype/product.',
+        s1_3: '1–3: Require further work / correction',
+        s4_7: '4–7: Perform with difficulty',
+        s8_10: '8–10: Perform accordingly'
+      },
+      {
+        id: 'c4',
+        group: '4. Presentation (10 Marks)',
+        title: 'Presentation & Delivery',
+        max: 10,
+        expectation: 'Ability to engage the jury with strong domain knowledge, clarity, vocal delivery, and informative presentation of the innovation.',
+        s1_3: '1–3: Lacks information in terms of presentation',
+        s4_7: '4–7: Good information in terms of presentation',
+        s8_10: '8–10: Abundance information in terms of presentation'
+      },
+      {
+        id: 'c5a',
+        group: '5. Commercializable, Market & Technology Transfer Potential (30 Marks)',
+        title: '5a. Market Potential / Social Benefit',
+        max: 10,
+        expectation: 'Evidence of market demand validation, user feedback, social benefit, and revenue potential.',
+        s1_3: '1–3: No evidence of market survey',
+        s4_7: '4–7: Evidence of market survey has been carried out',
+        s8_10: '8–10: User input, market survey & revenue potential provided'
+      },
+      {
+        id: 'c5b',
+        group: '5. Commercializable, Market & Technology Transfer Potential (30 Marks)',
+        title: '5b. Potential Market Size',
+        max: 10,
+        expectation: 'Addressable geographical market reach and scalability.',
+        s1_3: '1–3: Regional',
+        s4_7: '4–7: Country',
+        s8_10: '8–10: Global'
+      },
+      {
+        id: 'c5c',
+        group: '5. Commercializable, Market & Technology Transfer Potential (30 Marks)',
+        title: '5c. Industry Partner / Technology Transfer',
+        max: 10,
+        expectation: 'Evidence of industry collaboration, MoU/LoI, or active commercial collaborator.',
+        s1_3: '1–3: No evidence of collaboration with any industry',
+        s4_7: '4–7: Evidence of collaboration available',
+        s8_10: '8–10: Collaborator present'
+      },
+      {
+        id: 'c6',
+        group: '6. Intellectual Property (10 Marks)',
+        title: 'Intellectual Property Protection',
+        max: 10,
+        expectation: 'Presentation of formal Intellectual Property filing or registration documentation.',
+        s1_3: '1–3: Copyright / Trademarks',
+        s4_7: '4–7: Utility Innovation',
+        s8_10: '8–10: Patent filed'
+      },
+      {
+        id: 'c7',
+        group: '7. Publications (10 Marks)',
+        title: 'Scientific & Academic Publications',
+        max: 10,
+        expectation: 'Published research outputs supporting the innovation with verifiable evidence.',
+        s1_3: '1–3: Proceedings / Newspaper',
+        s4_7: '4–7: Other than ISI/Scopus Indexed Journal',
+        s8_10: '8–10: ISI/Scopus Indexed Journal'
+      }
+    ];
+
+    // Default Seed Projects for Initial Setup
+    const DEFAULT_PROJECTS = [
+      { projectId: 'IIDEX-001', title: 'Autonomous Solar-Powered Precision Irrigation Robot', leader: 'Dr. Daniel Tan', category: 'Smart Agriculture & Robotics', mode: 'F2F' },
+      { projectId: 'IIDEX-002', title: 'AI-Assisted Early Diabetic Retinopathy Screening App', leader: 'Assoc. Prof. Dr. Sarah Lim', category: 'Digital Health & AI', mode: 'F2F' },
+      { projectId: 'IIDEX-003', title: 'Biodegradable Nanocellulose Film from Pineapple Leaf Waste', leader: 'Ts. Dr. Kevin Wong', category: 'Sustainable Materials', mode: 'F2F' },
+      { projectId: 'IIDEX-004', title: 'Digital Twin Predictive Maintenance Suite for CNC Machines', leader: 'Ir. Dr. Melissa Ng', category: 'Industry 4.0 & Automation', mode: 'Online' },
+      { projectId: 'IIDEX-005', title: 'Immersive Augmented Reality Lab for Power Electronics', leader: 'Dr. Priya Nair', category: 'Innovative TVET Education', mode: 'Online' }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      juries: [],
+      admins: [],
+      projects: [],
+      evaluations: [],
+      settings: {
+        showScoreToJury: true,
+        teamsSheetUrl: 'https://teams.microsoft.com',
+        masterKey: 'IIDEX2027-MASTER',
+        letterRef: 'iiDEX2027/ADMIN/JURY/01',
+        letterSigner: 'PROF. DR. ZULKIFLI BIN MOHD ROSLI | Admin & Judging Secretariat, iiDEX 2027',
+        signatureDataUrl: ''
+      },
+      session: null,
+      draftScores: {}
+    };
+
+    // LocalStorage Fallback Helpers
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem('iidex2027_backup', JSON.stringify({
+          juries: state.juries,
+          admins: state.admins,
+          projects: state.projects,
+          evaluations: state.evaluations,
+          settings: state.settings
+        }));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem('iidex2027_backup');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.juries = parsed.juries || [];
+          state.admins = parsed.admins || [];
+          state.projects = parsed.projects?.length ? parsed.projects : [...DEFAULT_PROJECTS];
+          state.evaluations = parsed.evaluations || [];
+          state.settings = { ...state.settings, ...(parsed.settings || {}) };
+        } else {
+          state.projects = [...DEFAULT_PROJECTS];
+        }
+      } catch (e) {
+        state.projects = [...DEFAULT_PROJECTS];
+      }
+    }
+
+    // Merge local and cloud records so local registrations are never wiped out if Firestore rules restrict writes
+    function mergeByKey(localArr, cloudArr, keyField) {
+      const map = new Map();
+      (localArr || []).forEach(item => {
+        if (item && item[keyField]) map.set(String(item[keyField]).toLowerCase(), item);
+      });
+      (cloudArr || []).forEach(item => {
+        if (item && item[keyField]) map.set(String(item[keyField]).toLowerCase(), item);
+      });
+      return Array.from(map.values());
+    }
+
+    function updateCloudBadge(connected) {
+      isCloudConnected = connected;
+      const pill = document.getElementById('cloud-status-pill');
+      const dot = document.getElementById('cloud-status-dot');
+      const text = document.getElementById('cloud-status-text');
+      if (!pill || !dot || !text) return;
+      if (connected) {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        text.textContent = 'Cloud Live';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Local Backup';
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZE FIREBASE & REAL-TIME LISTENERS
+    // =========================================================================
+    async function bootstrapApp() {
+      loadLocalBackup();
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+
+        await seedCloudDefaults();
+        attachRealtimeListeners();
+        updateCloudBadge(true);
+      } catch (err) {
+        console.warn('Firestore unavailable, running with localStorage fallback:', err);
+        updateCloudBadge(false);
+        revealApp();
+      }
+    }
+
+    async function seedCloudDefaults() {
+      if (!db) return;
+      try {
+        const configRef = doc(db, 'iidex_settings', 'config');
+        const configSnap = await getDoc(configRef);
+        if (!configSnap.exists()) {
+          await setDoc(configRef, state.settings);
+          for (const proj of DEFAULT_PROJECTS) {
+            await setDoc(doc(db, 'iidex_projects', proj.projectId), proj);
+          }
+        }
+      } catch (err) {
+        console.warn('Seed skipped:', err.message);
+      }
+    }
+
+    function attachRealtimeListeners() {
+      if (!db) return;
+      let readyStreams = 0;
+      const onStreamReady = () => {
+        readyStreams++;
+        if (readyStreams >= 5) revealApp();
+      };
+
+      // 1. iidex_settings ('config')
+      onSnapshot(doc(db, 'iidex_settings', 'config'), (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...state.settings, ...snap.data() };
+          saveLocalBackup();
+          syncSettingsForm();
+          if (state.session?.role === 'jury' || state.session?.role === 'demo') renderJuryWorkspace();
+        }
+        onStreamReady();
+      }, () => { updateCloudBadge(false); onStreamReady(); });
+
+      // 2. iidex_juries
+      onSnapshot(collection(db, 'iidex_juries'), (snap) => {
+        const arr = [];
+        snap.forEach(d => arr.push(d.data()));
+        state.juries = mergeByKey(state.juries, arr, 'email');
+        state.juries.sort((a, b) => (a.seqNumber || 0) - (b.seqNumber || 0));
+        saveLocalBackup();
+        refreshActiveView();
+        onStreamReady();
+      }, () => onStreamReady());
+
+      // 3. iidex_admins
+      onSnapshot(collection(db, 'iidex_admins'), (snap) => {
+        const arr = [];
+        snap.forEach(d => arr.push(d.data()));
+        state.admins = mergeByKey(state.admins, arr, 'email');
+        saveLocalBackup();
+        refreshActiveView();
+        onStreamReady();
+      }, () => onStreamReady());
+
+      // 4. iidex_projects
+      onSnapshot(collection(db, 'iidex_projects'), (snap) => {
+        const arr = [];
+        snap.forEach(d => arr.push(d.data()));
+        arr.sort((a, b) => a.projectId.localeCompare(b.projectId));
+        if (arr.length > 0) state.projects = arr;
+        saveLocalBackup();
+        refreshActiveView();
+        onStreamReady();
+      }, () => onStreamReady());
+
+      // 5. iidex_evaluations
+      onSnapshot(collection(db, 'iidex_evaluations'), (snap) => {
+        const arr = [];
+        snap.forEach(d => arr.push(d.data()));
+        state.evaluations = arr;
+        saveLocalBackup();
+        refreshActiveView();
+        onStreamReady();
+      }, () => onStreamReady());
+    }
+
+    function revealApp() {
+      document.getElementById('screen-loading').classList.add('hidden');
+      renderRubricCriteria();
+      if (!state.session) {
+        document.getElementById('screen-auth').classList.remove('hidden');
+      }
+    }
+
+    function refreshActiveView() {
+      if (state.session?.role === 'jury' || state.session?.role === 'demo') {
+        renderJuryWorkspace();
+      } else if (state.session?.role === 'admin') {
+        renderAdminWorkspace();
+      }
+    }
+
+    // =========================================================================
+    // TOASTS, MODALS & CLIPBOARD UTILITIES
+    // =========================================================================
+    window.showToast = function(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        warning: 'bg-amber-500 text-slate-950 border-amber-600',
+        info: 'bg-[#0B1F3A] text-white border-slate-700'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base"></i><div class="flex-1">${message}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 4200);
+    };
+
+    window.openModal = function(html) {
+      document.getElementById('app-modal-body').innerHTML = html;
+      document.getElementById('app-modal').classList.remove('hidden');
+    };
+
+    window.closeModal = function() {
+      document.getElementById('app-modal').classList.add('hidden');
+    };
+
+    window.copyText = function(text, label = 'Credentials') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`${label} copied to clipboard!`, 'success');
+    };
+
+    // =========================================================================
+    // AUTHENTICATION TABS & REGISTRATION LOGIC
+    // =========================================================================
+    window.switchPrimaryPortal = function(portal) {
+      const isJury = portal === 'jury';
+      document.getElementById('portal-body-jury').classList.toggle('hidden', !isJury);
+      document.getElementById('portal-body-admin').classList.toggle('hidden', isJury);
+
+      const jBtn = document.getElementById('primary-tab-jury');
+      const aBtn = document.getElementById('primary-tab-admin');
+      if (isJury) {
+        jBtn.className = 'py-4 px-4 text-xs sm:text-sm font-extrabold text-[#0B1F3A] bg-white border-b-2 border-[#6B1D7B] flex items-center justify-center gap-2 transition';
+        aBtn.className = 'py-4 px-4 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition';
+      } else {
+        aBtn.className = 'py-4 px-4 text-xs sm:text-sm font-extrabold text-[#0B1F3A] bg-white border-b-2 border-[#6B1D7B] flex items-center justify-center gap-2 transition';
+        jBtn.className = 'py-4 px-4 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition';
+      }
+    };
+
+    window.switchJurySubTab = function(sub) {
+      const isSignIn = sub === 'signin';
+      document.getElementById('jury-form-signin').classList.toggle('hidden', !isSignIn);
+      document.getElementById('jury-form-register').classList.toggle('hidden', isSignIn);
+
+      document.getElementById('jury-subtab-signin').className = isSignIn
+        ? 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0B1F3A] shadow-sm transition'
+        : 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+
+      document.getElementById('jury-subtab-register').className = !isSignIn
+        ? 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0B1F3A] shadow-sm transition'
+        : 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+    };
+
+    window.switchAdminSubTab = function(sub) {
+      const isSignIn = sub === 'signin';
+      document.getElementById('admin-form-signin').classList.toggle('hidden', !isSignIn);
+      document.getElementById('admin-form-register').classList.toggle('hidden', isSignIn);
+
+      document.getElementById('admin-subtab-signin').className = isSignIn
+        ? 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0B1F3A] shadow-sm transition'
+        : 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+
+      document.getElementById('admin-subtab-register').className = !isSignIn
+        ? 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#0B1F3A] shadow-sm transition'
+        : 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+    };
+
+    window.toggleUtemFacultySelect = function() {
+      const isUtem = document.getElementById('reg-is-utem').checked;
+      const box = document.getElementById('reg-utem-faculty-box');
+      const facSelect = document.getElementById('reg-jury-faculty');
+      const instInput = document.getElementById('reg-jury-institution');
+
+      if (isUtem) {
+        box.classList.remove('hidden');
+        facSelect.required = true;
+        if (!instInput.value) instInput.value = 'Universiti Teknikal Malaysia Melaka (UTeM)';
+      } else {
+        box.classList.add('hidden');
+        facSelect.required = false;
+        facSelect.value = '';
+      }
+    };
+
+    function generate8CharPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let pwd = '';
+      for (let i = 0; i < 8; i++) {
+        pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return pwd;
+    }
+
+    // 1. Register New Jury -> Sequential JFx / JOx + 8-Char Password
+    window.handleJuryRegistration = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-jury-name').value.trim();
+      const isUtem = document.getElementById('reg-is-utem').checked;
+      const faculty = isUtem ? document.getElementById('reg-jury-faculty').value : '-';
+      const institution = document.getElementById('reg-jury-institution').value.trim();
+      const department = document.getElementById('reg-jury-department').value.trim();
+      const expertise = document.getElementById('reg-jury-expertise').value.trim();
+      const email = document.getElementById('reg-jury-email').value.trim().toLowerCase();
+      const phone = document.getElementById('reg-jury-phone').value.trim();
+      const mode = document.querySelector('input[name="reg-jury-mode"]:checked').value;
+
+      if (isUtem && !faculty) {
+        showToast('Please select your UTeM Faculty.', 'error');
+        return;
+      }
+
+      if (state.juries.some(j => j.email.toLowerCase() === email)) {
+        showToast('This email address is already registered. Please sign in using the Jury Sign In tab.', 'error');
+        return;
+      }
+
+      const modeCount = state.juries.filter(j => j.mode === mode).length;
+      const nextIndex = modeCount + 1;
+      const juryId = `${mode === 'F2F' ? 'JF' : 'JO'}${nextIndex}`;
+      const password = generate8CharPassword();
+
+      const newJury = {
+        juryId,
+        seqNumber: state.juries.length + 1,
+        name,
+        isUtem,
+        faculty,
+        institution,
+        department,
+        expertise,
+        email,
+        phone,
+        mode,
+        password,
+        assignedProjects: [],
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        if (db && isCloudConnected) {
+          await setDoc(doc(db, 'iidex_juries', juryId), newJury);
+        } else {
+          state.juries.push(newJury);
+          saveLocalBackup();
+        }
+
+        document.getElementById('form-register-jury').reset();
+        toggleUtemFacultySelect();
+
+        const credText = `iiDEX 2027 Jury Credentials\nJury ID: ${juryId}\nName: ${name}\nEmail: ${email}\nPassword: ${password}\nMode: ${mode}`;
+        openModal(`
+          <div class="p-6 sm:p-8 text-center">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Jury Registration Complete</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Your sequential Jury ID and password have been generated. Please copy and save your credentials below:</p>
+
+            <div class="mt-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2.5 text-xs sm:text-sm">
+              <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                <span class="text-slate-500">Assigned Jury ID (${mode}):</span>
+                <span class="font-mono text-lg font-extrabold text-[#0B1F3A] bg-purple-100 px-2.5 py-0.5 rounded">${juryId}</span>
+              </div>
+              <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                <span class="text-slate-500">Login Email:</span>
+                <span class="font-semibold text-slate-900">${email}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-500">8-Character Password:</span>
+                <span class="font-mono font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">${password}</span>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+              <button type="button" onclick="copyText(\`${credText}\`, 'Jury Credentials')" class="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-copy"></i>
+                <span>Copy Credentials</span>
+              </button>
+              <button type="button" onclick="activateJurySession('${juryId}')" class="flex-1 py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Proceed to Judging Portal</span>
+              </button>
+            </div>
+          </div>
+        `);
+      } catch (err) {
+        console.error(err);
+        showToast('Error saving registration. Please check your connection and try again.', 'error');
+      }
+    };
+
+    // 2. Jury Sign In
+    window.handleJurySignIn = function(e) {
+      e.preventDefault();
+      const email = document.getElementById('jury-login-email').value.trim().toLowerCase();
+      const password = document.getElementById('jury-login-password').value.trim();
+
+      const jury = state.juries.find(j => j.email.toLowerCase() === email && j.password === password);
+      if (!jury) {
+        showToast('Invalid email or password. Please verify your registered credentials.', 'error');
+        return;
+      }
+      activateJurySession(jury.juryId);
+    };
+
+    window.activateJurySession = function(juryId) {
+      closeModal();
+      const jury = state.juries.find(j => j.juryId === juryId);
+      if (!jury) return;
+
+      state.session = { role: 'jury', juryId: jury.juryId };
+      enterWorkspaceUI(jury.name, `Jury Panel (${jury.juryId} • ${jury.mode})`, 'jury');
+      renderJuryWorkspace();
+      showToast(`Signed in as ${jury.name} (${jury.juryId}).`, 'success');
+    };
+
+    // 3. Dummy Sandbox Demo Login (Strictly Dummy Accounts - Never Real Juries)
+    window.loginAsDummyDemo = function(mode) {
+      const isF2F = mode === 'F2F';
+      const dummyProfile = {
+        juryId: isF2F ? 'JF-DEMO' : 'JO-DEMO',
+        name: isF2F ? 'Demo Jury F2F' : 'Demo Jury Online',
+        isUtem: true,
+        faculty: 'FTMK - Faculty of Information and Communication Technology',
+        institution: 'Universiti Teknikal Malaysia Melaka (UTeM)',
+        department: 'Sandbox Evaluation Panel',
+        expertise: 'Innovation & Design Demonstration',
+        email: isF2F ? 'demo.f2f@sandbox.local' : 'demo.online@sandbox.local',
+        phone: '+6000-0000000',
+        mode,
+        assignedProjects: isF2F ? ['IIDEX-001', 'IIDEX-002'] : ['IIDEX-004', 'IIDEX-005']
+      };
+
+      state.session = { role: 'demo', demoProfile: dummyProfile };
+      enterWorkspaceUI(dummyProfile.name, `Sandbox Mode (${dummyProfile.juryId})`, 'jury');
+      renderJuryWorkspace();
+      showToast(`Entered Sandbox Mode as ${dummyProfile.name} (${dummyProfile.juryId}).`, 'info');
+    };
+
+    // 4. Register Admin (Protected by Organizer Master Key)
+    window.handleAdminRegistration = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-admin-name').value.trim();
+      const email = document.getElementById('reg-admin-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-admin-password').value.trim();
+      const masterKeyInput = document.getElementById('reg-admin-masterkey').value.trim();
+
+      const validKey = (state.settings.masterKey || 'IIDEX2027-MASTER').trim();
+      if (masterKeyInput.toUpperCase() !== validKey.toUpperCase()) {
+        showToast('Invalid Organizer Master Key. Use IIDEX2027-MASTER.', 'error');
+        return;
+      }
+
+      const adminDocId = email.replace(/[^a-z0-9]/g, '_');
+      const newAdmin = {
+        adminId: adminDocId,
+        name,
+        email,
+        password,
+        createdAt: new Date().toISOString()
+      };
+
+      // Update or add in memory & localStorage immediately so sign-in always succeeds
+      const existingIdx = state.admins.findIndex(a => a.email.toLowerCase() === email);
+      if (existingIdx >= 0) {
+        state.admins[existingIdx] = newAdmin;
+      } else {
+        state.admins.push(newAdmin);
+      }
+      saveLocalBackup();
+
+      try {
+        if (db) {
+          await setDoc(doc(db, 'iidex_admins', adminDocId), newAdmin);
+          updateCloudBadge(true);
+        }
+      } catch (err) {
+        console.warn('Cloud admin write restricted; saved locally:', err);
+        updateCloudBadge(false);
+      }
+
+      document.getElementById('form-register-admin').reset();
+      showToast('Admin account registered! Opening Admin Dashboard...', 'success');
+      activateAdminSession(newAdmin);
+    };
+
+    // 5. Admin Sign In (Verified Against Registered Admins in Memory, LocalStorage & Firestore)
+    window.handleAdminSignIn = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
+      const password = document.getElementById('admin-login-password').value.trim();
+
+      // Reload local backup first in case another tab saved it
+      loadLocalBackup();
+
+      let admin = state.admins.find(a => a.email.toLowerCase() === email && a.password === password);
+
+      // Direct Firestore lookup in case snapshot hasn't synced yet
+      if (!admin && db) {
+        try {
+          const adminDocId = email.replace(/[^a-z0-9]/g, '_');
+          const snap = await getDoc(doc(db, 'iidex_admins', adminDocId));
+          if (snap.exists() && snap.data().password === password) {
+            admin = snap.data();
+            state.admins = mergeByKey(state.admins, [admin], 'email');
+            saveLocalBackup();
+          }
+        } catch (err) {
+          console.warn('Direct admin lookup skipped:', err);
+        }
+      }
+
+      // Bootstrap fallback if no Admin has been registered yet
+      if (!admin && state.admins.length === 0 && email === 'admin@utem.edu.my' && password === 'admin2027') {
+        admin = {
+          adminId: 'admin_utem_edu_my',
+          name: 'iiDEX 2027 Chief Administrator',
+          email: 'admin@utem.edu.my',
+          password: 'admin2027',
+          createdAt: new Date().toISOString()
+        };
+        state.admins.push(admin);
+        saveLocalBackup();
+      }
+
+      if (!admin) {
+        const registeredCount = state.admins.length;
+        showToast(
+          registeredCount === 0
+            ? 'No Admin registered yet. Please click "Register Admin" tab and use Master Key: IIDEX2027-MASTER.'
+            : 'Email or password did not match any registered Admin account.',
+          'error'
+        );
+        return;
+      }
+
+      activateAdminSession(admin);
+      showToast(`Welcome, ${admin.name}!`, 'success');
+    };
+
+    function activateAdminSession(admin) {
+      state.session = { role: 'admin', adminEmail: admin.email, adminName: admin.name };
+      enterWorkspaceUI(admin.name, 'Admin & Judging Secretariat', 'admin');
+      renderAdminWorkspace();
+    }
+
+    function enterWorkspaceUI(displayName, displayRole, targetScreen) {
+      document.getElementById('screen-auth').classList.add('hidden');
+      document.getElementById('screen-jury').classList.toggle('hidden', targetScreen !== 'jury');
+      document.getElementById('screen-admin').classList.toggle('hidden', targetScreen !== 'admin');
+
+      const userBox = document.getElementById('header-user-box');
+      userBox.classList.remove('hidden');
+      userBox.classList.add('flex');
+      document.getElementById('header-user-name').textContent = displayName;
+      document.getElementById('header-user-role').textContent = displayRole;
+    }
+
+    window.handleLogout = function() {
+      state.session = null;
+      document.getElementById('screen-jury').classList.add('hidden');
+      document.getElementById('screen-admin').classList.add('hidden');
+      document.getElementById('screen-auth').classList.remove('hidden');
+
+      const userBox = document.getElementById('header-user-box');
+      userBox.classList.add('hidden');
+      userBox.classList.remove('flex');
+      showToast('Signed out successfully.', 'info');
+    };
+
+    // =========================================================================
+    // JURY DASHBOARD & 100-MARK RUBRIC (STRICTLY NO AWARD SCALES OR MEDALS)
+    // =========================================================================
+    function getActiveJuryProfile() {
+      if (!state.session) return null;
+      if (state.session.role === 'demo') return state.session.demoProfile;
+      return state.juries.find(j => j.juryId === state.session.juryId) || null;
+    }
+
+    function renderRubricCriteria() {
+      const container = document.getElementById('rubric-criteria-list');
+      let currentGroup = '';
+
+      container.innerHTML = RUBRIC_ITEMS.map((item) => {
+        const showHeader = item.group !== currentGroup;
+        currentGroup = item.group;
+
+        let pills = '';
+        for (let val = 1; val <= 10; val++) {
+          pills += `
+            <button type="button" onclick="selectRubricScore('${item.id}', ${val})" id="pill-${item.id}-${val}" class="pill-${item.id} score-pill h-9 sm:h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-700">
+              ${val}
+            </button>
+          `;
+        }
+
+        return `
+          <div class="space-y-3">
+            ${showHeader ? `
+              <div class="bg-[#0B1F3A]/5 border-l-4 border-[#6B1D7B] px-3.5 py-2 rounded-r-lg">
+                <h3 class="text-xs sm:text-sm font-extrabold text-[#0B1F3A] uppercase tracking-wide">${item.group}</h3>
+              </div>
+            ` : ''}
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-slate-300 transition">
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-1.5">
+                <h4 class="text-sm font-bold text-slate-900">${item.title} <span class="text-xs font-semibold text-[#6B1D7B]">(${item.max} Marks)</span></h4>
+                <span id="score-tag-${item.id}" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700">Score: - / 10</span>
+              </div>
+              <p class="text-xs text-slate-600 mb-3 leading-relaxed">${item.expectation}</p>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3 text-[11px]">
+                <div class="p-2 rounded-lg bg-rose-50/80 border border-rose-200/80 text-rose-900">${item.s1_3}</div>
+                <div class="p-2 rounded-lg bg-amber-50/80 border border-amber-200/80 text-amber-900">${item.s4_7}</div>
+                <div class="p-2 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-emerald-900">${item.s8_10}</div>
+              </div>
+
+              <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                ${pills}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectRubricScore = function(itemId, value) {
+      state.draftScores[itemId] = value;
+
+      document.querySelectorAll(`.pill-${itemId}`).forEach(btn => btn.classList.remove('selected'));
+      const active = document.getElementById(`pill-${itemId}-${value}`);
+      if (active) active.classList.add('selected');
+
+      const tag = document.getElementById(`score-tag-${itemId}`);
+      if (tag) {
+        tag.textContent = `Score: ${value} / 10`;
+        tag.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#0B1F3A] text-amber-400';
+      }
+
+      refreshLiveNumericTotal();
+    };
+
+    function refreshLiveNumericTotal() {
+      const sum = Object.values(state.draftScores).reduce((acc, v) => acc + (Number(v) || 0), 0);
+      const valEl = document.getElementById('jd-live-score-value');
+      if (valEl) valEl.textContent = sum;
+    }
+
+    function renderJuryWorkspace() {
+      const jury = getActiveJuryProfile();
+      if (!jury) return;
+
+      document.getElementById('jd-jury-id').textContent = jury.juryId;
+      document.getElementById('jd-jury-name').textContent = jury.name;
+      document.getElementById('jd-jury-mode').textContent = jury.mode === 'F2F' ? 'Face-to-Face (F2F)' : 'Online';
+      document.getElementById('jd-jury-inst').textContent = `${jury.institution}${jury.faculty && jury.faculty !== '-' ? ' • ' + jury.faculty : ''}`;
+      document.getElementById('jd-jury-exp').textContent = `Expertise: ${jury.expertise} | Department: ${jury.department}`;
+
+      // Respect Admin score visibility toggle (Numeric only, never medal tiers)
+      const scoreCard = document.getElementById('jd-live-score-card');
+      scoreCard.classList.toggle('hidden', !state.settings.showScoreToJury);
+
+      const assigned = jury.assignedProjects || [];
+      const myEvaluations = state.evaluations.filter(ev => ev.juryId === jury.juryId);
+      const completedSet = new Set(myEvaluations.map(ev => ev.projectId));
+
+      const doneCount = assigned.filter(pid => completedSet.has(pid)).length;
+      const totalCount = assigned.length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      document.getElementById('jd-progress-fraction').textContent = `${doneCount} / ${totalCount}`;
+      document.getElementById('jd-progress-bar').style.width = `${pct}%`;
+
+      const apptBtn = document.getElementById('btn-generate-appointment');
+      if (totalCount > 0 && doneCount === totalCount) {
+        document.getElementById('jd-progress-hint').textContent = 'All assigned evaluations complete! Letter unlocked.';
+        apptBtn.disabled = false;
+        apptBtn.className = 'px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shrink-0';
+      } else {
+        document.getElementById('jd-progress-hint').textContent = totalCount > 0
+          ? 'Complete all assigned projects to unlock letter'
+          : 'Awaiting project assignment by Admin';
+        apptBtn.disabled = true;
+        apptBtn.className = 'px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed bg-slate-200 text-slate-500 shrink-0';
+      }
+
+      document.getElementById('jd-assigned-badge').textContent = totalCount;
+      const listEl = document.getElementById('jd-assigned-list');
+      const dropdownEl = document.getElementById('rubric-project-dropdown');
+      const currentDropVal = dropdownEl.value;
+
+      dropdownEl.innerHTML = '<option value="">-- Choose Assigned Project --</option>';
+
+      if (totalCount === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950">
+            <i class="fa-solid fa-info-circle mr-1 text-[#6B1D7B]"></i> No projects are currently mapped to your profile. You may enter a <strong>Project ID</strong> manually in the evaluation form if instructed by the Admin.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = assigned.map(pid => {
+          const proj = state.projects.find(p => p.projectId === pid) || { projectId: pid, title: 'Assigned Innovation Project', leader: '-', category: '-' };
+          const ev = myEvaluations.find(x => x.projectId === pid);
+          const isDone = Boolean(ev);
+
+          const opt = document.createElement('option');
+          opt.value = pid;
+          opt.textContent = `${pid} — ${proj.title}${isDone ? ' (Evaluated)' : ''}`;
+          dropdownEl.appendChild(opt);
+
+          return `
+            <div onclick="loadProjectIntoRubric('${pid}')" class="cursor-pointer p-3.5 rounded-xl border transition ${isDone ? 'bg-emerald-50/60 border-emerald-200 hover:border-emerald-400' : 'bg-white border-slate-200 hover:border-[#6B1D7B]'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-[#0B1F3A] text-amber-300">${pid}</span>
+                ${isDone
+                  ? `<span class="text-[11px] font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Evaluated ${state.settings.showScoreToJury ? `(${ev.totalScore}/100)` : ''}</span>`
+                  : `<span class="text-[11px] font-bold text-[#6B1D7B]"><i class="fa-regular fa-clock mr-1"></i>Pending</span>`
+                }
+              </div>
+              <p class="text-xs font-bold text-slate-900 mt-1.5 line-clamp-2">${proj.title}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${proj.leader}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (currentDropVal && [...dropdownEl.options].some(o => o.value === currentDropVal)) {
+        dropdownEl.value = currentDropVal;
+      }
+    }
+
+    window.handleProjectDropdownChange = function(pid) {
+      document.getElementById('rubric-project-input').value = pid;
+      loadProjectIntoRubric(pid);
+    };
+
+    window.handleProjectInputChange = function(raw) {
+      const pid = raw.trim().toUpperCase();
+      const dd = document.getElementById('rubric-project-dropdown');
+      dd.value = [...dd.options].some(o => o.value === pid) ? pid : '';
+      loadProjectIntoRubric(pid, false);
+    };
+
+    window.loadProjectIntoRubric = function(pid, syncControls = true) {
+      const banner = document.getElementById('rubric-selected-banner');
+      if (!pid) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const cleanId = pid.trim().toUpperCase();
+      if (syncControls) {
+        document.getElementById('rubric-project-input').value = cleanId;
+        const dd = document.getElementById('rubric-project-dropdown');
+        if ([...dd.options].some(o => o.value === cleanId)) dd.value = cleanId;
+      }
+
+      const proj = state.projects.find(p => p.projectId.toUpperCase() === cleanId);
+      banner.classList.remove('hidden');
+      document.getElementById('banner-proj-id').textContent = cleanId;
+      document.getElementById('banner-proj-title').textContent = proj ? proj.title : 'Manual Project Entry';
+      document.getElementById('banner-proj-leader').textContent = proj ? proj.leader : 'iiDEX 2027 Participant';
+      document.getElementById('banner-proj-cat').textContent = proj ? proj.category : 'General Innovation';
+
+      const jury = getActiveJuryProfile();
+      const existing = state.evaluations.find(ev => ev.juryId === jury?.juryId && ev.projectId === cleanId);
+      const statusEl = document.getElementById('banner-proj-status');
+
+      // Reset score buttons
+      state.draftScores = {};
+      RUBRIC_ITEMS.forEach(item => {
+        document.querySelectorAll(`.pill-${item.id}`).forEach(b => b.classList.remove('selected'));
+        const tag = document.getElementById(`score-tag-${item.id}`);
+        if (tag) {
+          tag.textContent = 'Score: - / 10';
+          tag.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700';
+        }
+      });
+
+      if (existing) {
+        statusEl.textContent = 'Submitted (Editable)';
+        statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        document.getElementById('rubric-remarks').value = existing.remarks || '';
+        Object.entries(existing.scores || {}).forEach(([k, v]) => selectRubricScore(k, v));
+      } else {
+        statusEl.textContent = 'Pending Evaluation';
+        statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-200 text-[#6B1D7B]';
+        document.getElementById('rubric-remarks').value = '';
+        refreshLiveNumericTotal();
+      }
+    };
+
+    // Medal Classification Helper (Used STRICTLY inside Admin Dashboard)
+    function computeMedalTier(score) {
+      if (score >= 80) return 'Gold Medal';
+      if (score >= 70) return 'Silver Medal';
+      if (score >= 60) return 'Bronze Medal';
+      return 'Certificate of Participation';
+    }
+
+    window.handleSubmitEvaluation = async function(e) {
+      e.preventDefault();
+      const jury = getActiveJuryProfile();
+      if (!jury) return;
+
+      const projectId = document.getElementById('rubric-project-input').value.trim().toUpperCase();
+      if (!projectId) {
+        showToast('Please select or enter a Project ID before submitting.', 'error');
+        return;
+      }
+
+      const unscored = RUBRIC_ITEMS.filter(item => !state.draftScores[item.id]);
+      if (unscored.length > 0) {
+        showToast(`Please score all 10 rubric criteria (${unscored.length} remaining).`, 'error');
+        return;
+      }
+
+      const totalScore = RUBRIC_ITEMS.reduce((sum, item) => sum + Number(state.draftScores[item.id]), 0);
+      const medal = computeMedalTier(totalScore);
+      const remarks = document.getElementById('rubric-remarks').value.trim();
+      const proj = state.projects.find(p => p.projectId.toUpperCase() === projectId);
+
+      const evalDocId = `${jury.juryId}_${projectId}`;
+      const record = {
+        evalId: evalDocId,
+        juryId: jury.juryId,
+        juryName: jury.name,
+        juryMode: jury.mode,
+        projectId,
+        projectTitle: proj ? proj.title : `Project ${projectId}`,
+        scores: { ...state.draftScores },
+        totalScore,
+        medal,
+        remarks,
+        submittedAt: new Date().toISOString()
+      };
+
+      try {
+        if (db && isCloudConnected && state.session?.role !== 'demo') {
+          await setDoc(doc(db, 'iidex_evaluations', evalDocId), record);
+        } else {
+          const idx = state.evaluations.findIndex(x => x.evalId === evalDocId);
+          if (idx >= 0) state.evaluations[idx] = record;
+          else state.evaluations.push(record);
+          if (state.session?.role !== 'demo') saveLocalBackup();
+          renderJuryWorkspace();
+        }
+
+        // Post-submission confirmation: STRICTLY numeric only if visible, NEVER medal tiers
+        if (state.settings.showScoreToJury) {
+          openModal(`
+            <div class="p-6 sm:p-8 text-center">
+              <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
+                <i class="fa-solid fa-check-double"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-slate-900">Evaluation Submitted</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Project ID: <strong class="text-slate-800">${projectId}</strong></p>
+
+              <div class="mt-5 p-5 rounded-2xl bg-[#0B1F3A] text-white">
+                <span class="text-xs uppercase tracking-wider text-slate-300">Calculated Total Score</span>
+                <div class="text-4xl font-extrabold text-amber-400 my-1">${totalScore} <span class="text-lg text-slate-300">/ 100</span></div>
+              </div>
+
+              <button type="button" onclick="closeModal()" class="mt-6 w-full py-3 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm">
+                Continue
+              </button>
+            </div>
+          `);
+        } else {
+          openModal(`
+            <div class="p-6 sm:p-8 text-center">
+              <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+              <h3 class="text-xl font-extrabold text-slate-900">Confidential Scores Recorded</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                Thank you. Your evaluation for <strong>${projectId}</strong> has been securely recorded into the Admin master database. In accordance with judging governance, score display is currently set to <strong>Hidden</strong>.
+              </p>
+              <button type="button" onclick="closeModal()" class="mt-6 w-full py-3 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm">
+                Close
+              </button>
+            </div>
+          `);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to submit evaluation marks.', 'error');
+      }
+    };
+
+    // =========================================================================
+    // OFFICIAL LETTER OF APPOINTMENT GENERATOR
+    // =========================================================================
+    window.openAppointmentLetter = function(customJury = null) {
+      const jury = customJury || getActiveJuryProfile();
+      if (!jury) return;
+
+      const dateFormatted = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const parts = (state.settings.letterSigner || '').split('|');
+      const signerName = (parts[0] || 'PROF. DR. ZULKIFLI BIN MOHD ROSLI').trim();
+      const signerTitle = (parts[1] || 'Admin & Judging Secretariat, iiDEX 2027').trim();
+
+      const sigBlock = state.settings.signatureDataUrl
+        ? `<img src="${state.settings.signatureDataUrl}" alt="Authorized Signature" class="h-16 object-contain mb-1" />`
+        : `<div class="font-serif italic text-2xl text-[#0B1F3A] select-none my-2">Zulkifli M. Rosli</div>`;
+
+      openModal(`
+        <div class="bg-slate-100 p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between no-print">
+          <span class="text-xs sm:text-sm font-bold text-slate-800"><i class="fa-solid fa-file-signature text-[#6B1D7B] mr-1.5"></i> Official Letter of Appointment — iiDEX 2027</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white text-xs font-bold flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-print"></i>
+              <span>Print / Save as PDF</span>
+            </button>
+            <button type="button" onclick="closeModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300">
+              Close
+            </button>
+          </div>
+        </div>
+
+        <div id="printable-letter-sheet" class="p-6 sm:p-10 bg-white text-slate-900 text-xs sm:text-sm leading-relaxed space-y-4">
+          <div class="border-b-2 border-[#6B1D7B] pb-4 flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-serif text-lg sm:text-xl font-bold text-[#6B1D7B]">INTERNATIONAL INNOVATION &amp; DESIGN EXPO 2027 (iiDEX 2027)</h2>
+              <p class="text-xs font-bold text-slate-700">ORGANIZING &amp; JUDGING SECRETARIAT</p>
+              <p class="text-[11px] text-slate-500">Hang Tuah Jaya, 76100 Durian Tunggal, Melaka, Malaysia</p>
+            </div>
+            <svg viewBox="0 0 380 265" class="h-16 w-auto shrink-0" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="88,22 103,19 103,36 88,39" fill="#5BC8E8"/>
+              <polygon points="106,18 168,6 168,23 106,35" fill="#B91C5C"/>
+              <polygon points="62,67 78,64 78,81 62,84" fill="#5BC8E8"/>
+              <polygon points="81,63 168,46 168,63 81,80" fill="#B91C5C"/>
+              <polygon points="103,101 118,98 118,115 103,118" fill="#5BC8E8"/>
+              <polygon points="121,97 168,88 168,105 121,114" fill="#B91C5C"/>
+              <polygon points="68,150 84,147 84,164 68,167" fill="#5BC8E8"/>
+              <polygon points="87,146 168,130 168,147 87,163" fill="#B91C5C"/>
+              <polygon points="168,6 258,-2 258,152 168,168" fill="#6B1D7B"/>
+              <polygon points="200,32 210,30 210,136 200,138" fill="#FACC15"/>
+              <polygon points="210,30 232,27 232,133 210,136" fill="#FFFFFF"/>
+              <polygon points="258,-2 271,-4 271,150 258,152" fill="#FACC15"/>
+              <rect x="30" y="182" width="335" height="3.5" rx="1.5" fill="#6B1D7B"/>
+              <circle cx="15" cy="183" r="6.5" fill="#6B1D7B"/>
+              <polygon points="8,195 21,195 18,225 5,225" fill="#6B1D7B"/>
+              <polygon points="31,185 56,185 46,256 21,256" fill="#6B1D7B"/>
+              <text x="64" y="224" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="2">DEX 2027</text>
+              <text x="58" y="239" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">NTERNATIONAL INNOVATION</text>
+              <text x="126" y="252" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">&amp; DESIGN EXPO 2027</text>
+              <rect x="18" y="256" width="347" height="3.5" rx="1.5" fill="#6B1D7B"/>
+            </svg>
+          </div>
+
+          <div class="flex justify-between text-xs pt-1">
+            <div><strong>Our Ref:</strong> ${state.settings.letterRef}</div>
+            <div><strong>Date:</strong> ${dateFormatted}</div>
+          </div>
+
+          <div class="pt-2">
+            <p class="font-bold text-slate-900 uppercase">${jury.name}</p>
+            <p>${jury.department}</p>
+            ${jury.faculty && jury.faculty !== '-' ? `<p>${jury.faculty}</p>` : ''}
+            <p>${jury.institution}</p>
+            <p class="mt-1 font-mono text-xs text-slate-600">Official Jury ID: <strong>${jury.juryId}</strong> (${jury.mode === 'F2F' ? 'Face-to-Face' : 'Online'})</p>
+          </div>
+
+          <p class="pt-2">Dear Prof. / Assoc. Prof. / Dr. / Ts. / Sir / Madam,</p>
+
+          <h3 class="font-bold text-sm sm:text-base text-[#6B1D7B] underline uppercase">
+            APPOINTMENT AND APPRECIATION AS EVALUATION PANEL MEMBER FOR iiDEX 2027
+          </h3>
+
+          <p class="text-justify">
+            With warm regards, the above matter is respectfully referred.
+          </p>
+
+          <p class="text-justify">
+            2. The Main Organizing Committee of the <strong>International Innovation &amp; Design Expo 2027 (iiDEX 2027)</strong> is pleased to formally confirm your appointment and express our highest appreciation for your service as an <strong>Official Evaluation Panel Member</strong> in the domain of <em>${jury.expertise}</em> via <strong>${jury.mode === 'F2F' ? 'Face-to-Face (On-Site)' : 'Online (Virtual)'}</strong> mode.
+          </p>
+
+          <p class="text-justify">
+            3. The committee hereby certifies that you have fulfilled and completed all assigned innovation evaluations with distinction, objectivity, and academic integrity.
+          </p>
+
+          <p>Thank you for your invaluable contribution towards the success of iiDEX 2027.</p>
+
+          <div class="pt-2">
+            <p class="font-bold text-xs uppercase tracking-wide">"INNOVATING FOR A SUSTAINABLE FUTURE"</p>
+          </div>
+
+          <div class="pt-4">
+            <p>Yours sincerely,</p>
+            <div class="mt-2">${sigBlock}</div>
+            <p class="font-bold text-slate-900 uppercase">${signerName}</p>
+            <p class="text-xs text-slate-600">${signerTitle}</p>
+          </div>
+        </div>
+      `);
+    };
+
+    // =========================================================================
+    // ADMIN WORKSPACE LOGIC
+    // =========================================================================
+    window.switchAdminWorkspaceTab = function(tab) {
+      ['analysis', 'mapping', 'directory', 'settings'].forEach(t => {
+        const panel = document.getElementById(`admin-workspace-${t}`);
+        const btn = document.getElementById(`admintab-btn-${t}`);
+        const active = t === tab;
+        panel.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0B1F3A] text-white transition flex items-center gap-2'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2';
+      });
+    };
+
+    function renderAdminWorkspace() {
+      document.getElementById('admin-stat-juries').textContent = state.juries.length;
+      document.getElementById('admin-stat-projects').textContent = state.projects.length;
+      document.getElementById('admin-stat-evals').textContent = state.evaluations.length;
+
+      populateAdminFilters();
+      renderAdminAnalysis();
+      renderAdminMapping();
+      renderAdminDirectory();
+      syncSettingsForm();
+    }
+
+    function populateAdminFilters() {
+      const pSel = document.getElementById('admin-filter-project');
+      const jSel = document.getElementById('admin-filter-jury');
+      const prevP = pSel.value;
+      const prevJ = jSel.value;
+
+      pSel.innerHTML = '<option value="ALL">All Projects / Participants</option>' +
+        state.projects.map(p => `<option value="${p.projectId}">${p.projectId} — ${p.title}</option>`).join('');
+
+      jSel.innerHTML = '<option value="ALL">All Juries</option>' +
+        state.juries.map(j => `<option value="${j.juryId}">${j.juryId} — ${j.name}</option>`).join('');
+
+      if ([...pSel.options].some(o => o.value === prevP)) pSel.value = prevP;
+      if ([...jSel.options].some(o => o.value === prevJ)) jSel.value = prevJ;
+    }
+
+    function getMedalBadgeHTML(tier) {
+      if (tier === 'Gold Medal') return '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300"><i class="fa-solid fa-medal mr-1 text-amber-500"></i>Gold Medal</span>';
+      if (tier === 'Silver Medal') return '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800 border border-slate-300"><i class="fa-solid fa-medal mr-1 text-slate-500"></i>Silver Medal</span>';
+      if (tier === 'Bronze Medal') return '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-800 border border-orange-300"><i class="fa-solid fa-medal mr-1 text-orange-600"></i>Bronze Medal</span>';
+      return '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Certificate</span>';
+    }
+
+    function renderAdminAnalysis() {
+      const fProj = document.getElementById('admin-filter-project').value;
+      const fJury = document.getElementById('admin-filter-jury').value;
+      const fMode = document.getElementById('admin-filter-mode').value;
+      const fMedal = document.getElementById('admin-filter-medal').value;
+
+      // 1. Participant Average Score Summary (Aggregates 2-3 juries per participant)
+      const projectSummaries = state.projects.map(proj => {
+        const evals = state.evaluations.filter(ev => ev.projectId === proj.projectId);
+        const count = evals.length;
+        const avg = count > 0 ? (evals.reduce((s, x) => s + Number(x.totalScore || 0), 0) / count) : null;
+        const medalTier = avg !== null ? computeMedalTier(avg) : 'Pending Evaluation';
+        return { proj, evals, count, avg, medalTier };
+      }).filter(item => {
+        if (fProj !== 'ALL' && item.proj.projectId !== fProj) return false;
+        if (fMode !== 'ALL' && item.proj.mode !== fMode) return false;
+        if (fJury !== 'ALL' && !item.evals.some(ev => ev.juryId === fJury)) return false;
+        if (fMedal !== 'ALL' && item.medalTier !== fMedal) return false;
+        return true;
+      });
+
+      document.getElementById('admin-avg-count-badge').textContent = `${projectSummaries.length} Participants`;
+      const avgTbody = document.getElementById('tbody-participant-averages');
+
+      if (projectSummaries.length === 0) {
+        avgTbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No participant records match the selected filters.</td></tr>';
+      } else {
+        avgTbody.innerHTML = projectSummaries.map(row => {
+          const breakdownBadges = row.evals.length > 0
+            ? row.evals.map(ev => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-mono font-bold text-slate-800 mr-1 mb-1">${ev.juryId}: <span class="text-[#6B1D7B]">${ev.totalScore}</span></span>`).join('')
+            : '<span class="text-xs text-slate-400 italic">Awaiting evaluation</span>';
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono font-bold text-[#0B1F3A]">${row.proj.projectId}</td>
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900">${row.proj.title}</div>
+                <div class="text-xs text-slate-500">${row.proj.leader} &bull; ${row.proj.category}</div>
+              </td>
+              <td class="py-3 px-4 text-center">
+                <span class="px-2 py-0.5 rounded text-xs font-bold ${row.proj.mode === 'F2F' ? 'bg-purple-100 text-[#6B1D7B]' : 'bg-sky-100 text-sky-800'}">${row.proj.mode}</span>
+              </td>
+              <td class="py-3 px-4">${breakdownBadges}</td>
+              <td class="py-3 px-4 text-center font-bold text-slate-700">${row.count}</td>
+              <td class="py-3 px-4 text-center">
+                ${row.avg !== null
+                  ? `<span class="text-base font-extrabold text-[#0B1F3A]">${row.avg.toFixed(2)}</span><span class="text-[11px] text-slate-400"> / 100</span>`
+                  : '<span class="text-xs text-slate-400">-</span>'}
+              </td>
+              <td class="py-3 px-4">
+                ${row.avg !== null
+                  ? getMedalBadgeHTML(row.medalTier)
+                  : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 2. Individual Jury Evaluation Submissions
+      const filteredEvals = state.evaluations.filter(ev => {
+        if (fProj !== 'ALL' && ev.projectId !== fProj) return false;
+        if (fJury !== 'ALL' && ev.juryId !== fJury) return false;
+        if (fMode !== 'ALL' && ev.juryMode !== fMode) return false;
+        if (fMedal !== 'ALL' && ev.medal !== fMedal) return false;
+        return true;
+      });
+
+      document.getElementById('admin-eval-count-badge').textContent = `${filteredEvals.length} Submissions`;
+      const evalTbody = document.getElementById('tbody-individual-evals');
+
+      if (filteredEvals.length === 0) {
+        evalTbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No individual evaluation submissions found.</td></tr>';
+      } else {
+        evalTbody.innerHTML = filteredEvals.map(ev => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-mono font-bold text-[#0B1F3A]">${ev.projectId}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900">${ev.projectTitle}</td>
+            <td class="py-3 px-4">
+              <span class="font-mono font-bold text-xs bg-slate-100 px-1.5 py-0.5 rounded">${ev.juryId}</span>
+              <span class="text-xs text-slate-700 ml-1">${ev.juryName}</span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-xs font-bold ${ev.juryMode === 'F2F' ? 'bg-purple-100 text-[#6B1D7B]' : 'bg-sky-100 text-sky-800'}">${ev.juryMode}</span>
+            </td>
+            <td class="py-3 px-4 text-center font-extrabold text-[#0B1F3A]">${ev.totalScore} / 100</td>
+            <td class="py-3 px-4">${getMedalBadgeHTML(ev.medal)}</td>
+            <td class="py-3 px-4 text-xs text-slate-500 max-w-xs truncate">${ev.remarks || '-'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Participant & Jury Mapping + Admin Add/Edit/Delete Participant
+    function renderAdminMapping() {
+      const jSel = document.getElementById('map-select-jury');
+      const pSel = document.getElementById('map-select-project');
+      const prevJury = jSel.value;
+
+      jSel.innerHTML = '<option value="">-- Choose a Jury Panel Member --</option>' +
+        state.juries.map(j => `<option value="${j.juryId}">${j.juryId} — ${j.name} (${j.mode} • ${j.expertise})</option>`).join('');
+
+      if ([...jSel.options].some(o => o.value === prevJury)) jSel.value = prevJury;
+
+      pSel.innerHTML = '<option value="">-- Choose Participant Project --</option>' +
+        state.projects.map(p => `<option value="${p.projectId}">${p.projectId} — ${p.title} (${p.mode})</option>`).join('');
+
+      document.getElementById('admin-proj-count').textContent = state.projects.length;
+      document.getElementById('admin-proj-list').innerHTML = state.projects.map(p => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-mono font-bold text-[#0B1F3A] bg-white px-1.5 py-0.5 rounded border border-slate-200">${p.projectId}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.mode === 'F2F' ? 'bg-purple-100 text-[#6B1D7B]' : 'bg-sky-100 text-sky-800'}">${p.mode}</span>
+              <span class="font-bold text-slate-900 truncate">${p.title}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1 truncate">Presenter: <strong class="text-slate-700">${p.leader}</strong> &bull; ${p.category}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openEditProjectModal('${p.projectId}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-700 border border-slate-200 hover:border-amber-300 font-bold transition" title="Edit Participant / Project">
+              <i class="fa-solid fa-pen-to-square"></i> Edit
+            </button>
+            <button type="button" onclick="openDeleteProjectConfirm('${p.projectId}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-300 font-bold transition" title="Delete Participant / Project">
+              <i class="fa-solid fa-trash-can"></i> Delete
+            </button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400 italic py-3 text-center">No participants registered yet. Add one above.</p>';
+
+      renderSelectedJuryAssignments();
+    }
+
+    window.renderSelectedJuryAssignments = function() {
+      const juryId = document.getElementById('map-select-jury').value;
+      const box = document.getElementById('map-assigned-container');
+      if (!juryId) {
+        box.innerHTML = '<p class="text-xs text-slate-400 italic">Select a jury above to view or remove assigned participants.</p>';
+        return;
+      }
+
+      const jury = state.juries.find(j => j.juryId === juryId);
+      const list = jury?.assignedProjects || [];
+      if (list.length === 0) {
+        box.innerHTML = '<p class="text-xs text-slate-500 italic">No participants assigned to this jury yet.</p>';
+        return;
+      }
+
+      box.innerHTML = list.map(pid => {
+        const proj = state.projects.find(p => p.projectId === pid);
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
+            <div class="truncate">
+              <span class="font-mono font-bold text-[#0B1F3A]">${pid}</span>
+              <span class="text-slate-700 ml-1">${proj ? proj.title : 'Assigned Project'}</span>
+            </div>
+            <button type="button" onclick="unassignProjectFromJury('${juryId}', '${pid}')" class="text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50 font-bold shrink-0" title="Remove Assignment">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.assignProjectToJury = async function() {
+      const juryId = document.getElementById('map-select-jury').value;
+      const projectId = document.getElementById('map-select-project').value;
+      if (!juryId || !projectId) {
+        showToast('Please select both a Jury and a Participant Project.', 'warning');
+        return;
+      }
+
+      const jury = state.juries.find(j => j.juryId === juryId);
+      if (!jury) return;
+
+      const current = jury.assignedProjects || [];
+      if (current.includes(projectId)) {
+        showToast(`${projectId} is already assigned to ${juryId}.`, 'info');
+        return;
+      }
+
+      const updated = [...current, projectId];
+      try {
+        if (db && isCloudConnected) {
+          await updateDoc(doc(db, 'iidex_juries', juryId), { assignedProjects: updated });
+        } else {
+          jury.assignedProjects = updated;
+          saveLocalBackup();
+          renderSelectedJuryAssignments();
+        }
+        showToast(`Assigned ${projectId} to ${jury.name} (${juryId}).`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to assign participant.', 'error');
+      }
+    };
+
+    window.unassignProjectFromJury = async function(juryId, projectId) {
+      const jury = state.juries.find(j => j.juryId === juryId);
+      if (!jury) return;
+      const updated = (jury.assignedProjects || []).filter(id => id !== projectId);
+
+      try {
+        if (db && isCloudConnected) {
+          await updateDoc(doc(db, 'iidex_juries', juryId), { assignedProjects: updated });
+        } else {
+          jury.assignedProjects = updated;
+          saveLocalBackup();
+          renderSelectedJuryAssignments();
+        }
+        showToast(`Removed ${projectId} from ${juryId}.`, 'info');
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    window.handleCreateProject = async function(e) {
+      e.preventDefault();
+      const projectId = document.getElementById('add-proj-id').value.trim().toUpperCase();
+      const mode = document.getElementById('add-proj-mode').value;
+      const title = document.getElementById('add-proj-title').value.trim();
+      const leader = document.getElementById('add-proj-leader').value.trim();
+      const category = document.getElementById('add-proj-category').value.trim();
+
+      if (state.projects.some(p => p.projectId.toUpperCase() === projectId)) {
+        showToast(`Project ID ${projectId} already exists.`, 'error');
+        return;
+      }
+
+      const newProj = { projectId, mode, title, leader, category };
+      try {
+        if (db && isCloudConnected) {
+          await setDoc(doc(db, 'iidex_projects', projectId), newProj);
+        } else {
+          state.projects.push(newProj);
+          saveLocalBackup();
+          renderAdminWorkspace();
+        }
+        e.target.reset();
+        showToast(`Participant ${projectId} added successfully.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to add participant project.', 'error');
+      }
+    };
+
+    window.openEditProjectModal = function(projectId) {
+      const proj = state.projects.find(p => p.projectId === projectId);
+      if (!proj) return;
+
+      openModal(`
+        <div class="p-6 sm:p-7">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+            <h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-pen-to-square text-amber-600 mr-1.5"></i> Edit Participant / Project</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <form onsubmit="handleSaveEditedProject(event, '${proj.projectId}')" class="space-y-3.5 text-xs sm:text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Project ID <span class="text-rose-500">*</span></label>
+                <input type="text" id="edit-proj-id" required value="${proj.projectId}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono uppercase focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Evaluation Mode <span class="text-rose-500">*</span></label>
+                <select id="edit-proj-mode" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option value="F2F" ${proj.mode === 'F2F' ? 'selected' : ''}>Face-to-Face (F2F)</option>
+                  <option value="Online" ${proj.mode === 'Online' ? 'selected' : ''}>Online</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Product / Innovation Title <span class="text-rose-500">*</span></label>
+              <input type="text" id="edit-proj-title" required value="${proj.title.replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Presenter / Team Name <span class="text-rose-500">*</span></label>
+                <input type="text" id="edit-proj-leader" required value="${proj.leader.replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Category / Faculty <span class="text-rose-500">*</span></label>
+                <input type="text" id="edit-proj-category" required value="${proj.category.replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] outline-none" />
+              </div>
+            </div>
+
+            <div class="flex gap-3 pt-3">
+              <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Cancel</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    window.handleSaveEditedProject = async function(e, oldProjectId) {
+      e.preventDefault();
+      const newProjectId = document.getElementById('edit-proj-id').value.trim().toUpperCase();
+      const mode = document.getElementById('edit-proj-mode').value;
+      const title = document.getElementById('edit-proj-title').value.trim();
+      const leader = document.getElementById('edit-proj-leader').value.trim();
+      const category = document.getElementById('edit-proj-category').value.trim();
+
+      if (newProjectId !== oldProjectId && state.projects.some(p => p.projectId.toUpperCase() === newProjectId)) {
+        showToast(`Project ID ${newProjectId} already exists.`, 'error');
+        return;
+      }
+
+      const updatedProj = { projectId: newProjectId, mode, title, leader, category };
+
+      try {
+        if (db && isCloudConnected) {
+          if (newProjectId !== oldProjectId) {
+            await deleteDoc(doc(db, 'iidex_projects', oldProjectId));
+            for (const jury of state.juries) {
+              if ((jury.assignedProjects || []).includes(oldProjectId)) {
+                const updatedAssigned = jury.assignedProjects.map(pid => pid === oldProjectId ? newProjectId : pid);
+                await updateDoc(doc(db, 'iidex_juries', jury.juryId), { assignedProjects: updatedAssigned });
+              }
+            }
+          }
+          await setDoc(doc(db, 'iidex_projects', newProjectId), updatedProj);
+        } else {
+          const idx = state.projects.findIndex(p => p.projectId === oldProjectId);
+          if (idx >= 0) state.projects[idx] = updatedProj;
+          if (newProjectId !== oldProjectId) {
+            state.juries.forEach(jury => {
+              if (jury.assignedProjects) {
+                jury.assignedProjects = jury.assignedProjects.map(pid => pid === oldProjectId ? newProjectId : pid);
+              }
+            });
+          }
+          saveLocalBackup();
+          renderAdminWorkspace();
+        }
+
+        closeModal();
+        showToast(`Participant ${newProjectId} updated successfully.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to update participant details.', 'error');
+      }
+    };
+
+    window.openDeleteProjectConfirm = function(projectId) {
+      const proj = state.projects.find(p => p.projectId === projectId);
+      if (!proj) return;
+
+      openModal(`
+        <div class="p-6 sm:p-7 text-center">
+          <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">
+            <i class="fa-solid fa-trash-can"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Delete Participant / Project?</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1.5">
+            Are you sure you want to permanently remove <strong>${proj.projectId} — ${proj.title}</strong>? This will also remove it from all assigned juries.
+          </p>
+          <div class="flex gap-3 mt-6">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">Cancel</button>
+            <button type="button" onclick="confirmDeleteProject('${proj.projectId}')" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm">Yes, Delete</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.confirmDeleteProject = async function(projectId) {
+      try {
+        if (db && isCloudConnected) {
+          await deleteDoc(doc(db, 'iidex_projects', projectId));
+          for (const jury of state.juries) {
+            if ((jury.assignedProjects || []).includes(projectId)) {
+              const cleaned = jury.assignedProjects.filter(pid => pid !== projectId);
+              await updateDoc(doc(db, 'iidex_juries', jury.juryId), { assignedProjects: cleaned });
+            }
+          }
+        } else {
+          state.projects = state.projects.filter(p => p.projectId !== projectId);
+          state.juries.forEach(jury => {
+            if (jury.assignedProjects) {
+              jury.assignedProjects = jury.assignedProjects.filter(pid => pid !== projectId);
+            }
+          });
+          saveLocalBackup();
+          renderAdminWorkspace();
+        }
+
+        closeModal();
+        showToast(`Deleted participant ${projectId}.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to delete participant.', 'error');
+      }
+    };
+
+    // Registered Juries Directory
+    function renderAdminDirectory() {
+      const tbody = document.getElementById('tbody-jury-directory');
+      if (state.juries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No juries registered yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = state.juries.map(j => {
+        const assigned = (j.assignedProjects || []).length;
+        const done = (j.assignedProjects || []).filter(pid =>
+          state.evaluations.some(ev => ev.juryId === j.juryId && ev.projectId === pid)
+        ).length;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-mono font-extrabold text-[#0B1F3A]">${j.juryId}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${j.name}</div>
+              <div class="text-xs text-slate-500">Expertise: ${j.expertise}</div>
+            </td>
+            <td class="py-3 px-4 text-xs">
+              <div class="font-semibold text-slate-800">${j.institution}</div>
+              <div class="text-slate-500">${j.faculty !== '-' ? j.faculty : j.department}</div>
+            </td>
+            <td class="py-3 px-4 text-xs">
+              <div class="font-medium text-slate-800">${j.email}</div>
+              <div class="text-slate-500">${j.phone}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-xs font-bold ${j.mode === 'F2F' ? 'bg-purple-100 text-[#6B1D7B]' : 'bg-sky-100 text-sky-800'}">${j.mode}</span>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs font-bold text-rose-700">${j.password}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${assigned > 0 && done === assigned ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">
+                ${done} / ${assigned}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // System Settings & Template Synchronization
+    function syncSettingsForm() {
+      const toggle = document.getElementById('settings-toggle-visibility');
+      const cap = document.getElementById('settings-visibility-caption');
+      if (toggle) toggle.checked = Boolean(state.settings.showScoreToJury);
+      if (cap) {
+        cap.textContent = state.settings.showScoreToJury
+          ? 'Visible (Numeric Score Only — No Medal Tiers Shown)'
+          : 'Hidden (Confidential — Admin Only)';
+      }
+
+      const teamsInput = document.getElementById('settings-teams-url');
+      const teamsAnchor = document.getElementById('admin-teams-anchor');
+      if (teamsInput && state.settings.teamsSheetUrl) teamsInput.value = state.settings.teamsSheetUrl;
+      if (teamsAnchor && state.settings.teamsSheetUrl) teamsAnchor.href = state.settings.teamsSheetUrl;
+
+      const keyInput = document.getElementById('settings-master-key');
+      if (keyInput && state.settings.masterKey) keyInput.value = state.settings.masterKey;
+
+      const refInput = document.getElementById('settings-letter-ref');
+      const sigInput = document.getElementById('settings-letter-signer');
+      if (refInput && state.settings.letterRef) refInput.value = state.settings.letterRef;
+      if (sigInput && state.settings.letterSigner) sigInput.value = state.settings.letterSigner;
+
+      const sigImg = document.getElementById('settings-sig-preview');
+      const sigStatus = document.getElementById('settings-sig-status');
+      if (state.settings.signatureDataUrl && sigImg) {
+        sigImg.src = state.settings.signatureDataUrl;
+        sigImg.classList.remove('hidden');
+        if (sigStatus) sigStatus.textContent = 'Custom Signature Image Active';
+      }
+
+      // Registered Admins list
+      const countEl = document.getElementById('admin-accounts-count');
+      const listEl = document.getElementById('admin-accounts-list');
+      if (countEl) countEl.textContent = state.admins.length;
+      if (listEl) {
+        listEl.innerHTML = state.admins.map(a => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-bold text-slate-900">${a.name}</span>
+              <span class="block text-[11px] text-slate-500">${a.email}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Authorized</span>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-400">No admins registered.</p>';
+      }
+    }
+
+    window.handleSignatureFileUpload = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        state.settings.signatureDataUrl = evt.target.result;
+        syncSettingsForm();
+        showToast('Signature image loaded. Click "Save Template Settings" to store in cloud.', 'info');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.saveSystemConfig = async function() {
+      state.settings.showScoreToJury = document.getElementById('settings-toggle-visibility').checked;
+      state.settings.teamsSheetUrl = document.getElementById('settings-teams-url').value.trim() || 'https://teams.microsoft.com';
+      state.settings.masterKey = document.getElementById('settings-master-key').value.trim() || 'IIDEX2027-MASTER';
+      state.settings.letterRef = document.getElementById('settings-letter-ref').value.trim();
+      state.settings.letterSigner = document.getElementById('settings-letter-signer').value.trim();
+
+      syncSettingsForm();
+      saveLocalBackup();
+      try {
+        if (db && isCloudConnected) {
+          await setDoc(doc(db, 'iidex_settings', 'config'), state.settings);
+        }
+        showToast('System settings saved and synchronized!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save settings to cloud.', 'error');
+      }
+    };
+
+    window.previewAppointmentTemplate = function() {
+      const sampleJury = state.juries[0] || {
+        juryId: 'JF1',
+        name: 'PROF. DR. SAMPLE EVALUATION PANEL',
+        department: 'Department of Innovation Engineering',
+        faculty: 'FTKM - Faculty of Mechanical Technology and Engineering',
+        institution: 'Universiti Teknikal Malaysia Melaka (UTeM)',
+        expertise: 'Industrial Automation & Robotics',
+        mode: 'F2F'
+      };
+      openAppointmentLetter(sampleJury);
+    };
+
+    // =========================================================================
+    // CSV EXPORTS FOR MICROSOFT TEAMS SHEET / EXCEL
+    // =========================================================================
+    function triggerCSVDownload(filename, rows) {
+      const csv = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.setAttribute('download', filename);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    window.exportAverageSummaryCSV = function() {
+      const headers = ['Project ID', 'Innovation Title', 'Presenter / Team', 'Category', 'Mode', 'Evaluating Juries Count', 'Individual Jury Scores', 'Average Score (100)', 'Official Medal Tier'];
+      const rows = state.projects.map(p => {
+        const evals = state.evaluations.filter(ev => ev.projectId === p.projectId);
+        const count = evals.length;
+        const avg = count > 0 ? (evals.reduce((s, x) => s + x.totalScore, 0) / count).toFixed(2) : '0.00';
+        const tier = count > 0 ? computeMedalTier(Number(avg)) : 'Pending Evaluation';
+        const breakdown = evals.map(ev => `${ev.juryId}: ${ev.totalScore}`).join(' | ');
+        return [p.projectId, p.title, p.leader, p.category, p.mode, count, breakdown || '-', avg, tier];
+      });
+      triggerCSVDownload('iiDEX2027_Participant_Average_Summary.csv', [headers, ...rows]);
+      showToast('Participant Average Summary CSV exported.', 'success');
+    };
+
+    window.exportDetailedEvaluationsCSV = function() {
+      const headers = [
+        'Project ID', 'Innovation Title', 'Jury ID', 'Jury Name', 'Mode',
+        'C1 Novelty (10)', 'C2 Problem Solving (10)', 'C3a Market Readiness (10)', 'C3b Functionality (10)',
+        'C4 Presentation (10)', 'C5a Market Potential (10)', 'C5b Market Size (10)', 'C5c Industry Partner (10)',
+        'C6 IP (10)', 'C7 Publications (10)', 'Total Score (100)', 'Medal Tier', 'Remarks', 'Submitted At'
+      ];
+      const rows = state.evaluations.map(ev => [
+        ev.projectId, ev.projectTitle, ev.juryId, ev.juryName, ev.juryMode,
+        ev.scores?.c1, ev.scores?.c2, ev.scores?.c3a, ev.scores?.c3b,
+        ev.scores?.c4, ev.scores?.c5a, ev.scores?.c5b, ev.scores?.c5c,
+        ev.scores?.c6, ev.scores?.c7, ev.totalScore, ev.medal, ev.remarks || '-', ev.submittedAt
+      ]);
+      triggerCSVDownload('iiDEX2027_Detailed_Evaluations.csv', [headers, ...rows]);
+      showToast('Detailed Evaluations CSV exported.', 'success');
+    };
+
+    window.exportJuryDirectoryCSV = function() {
+      const headers = ['Jury ID', 'Full Name', 'UTeM Staff', 'UTeM Faculty', 'Institution', 'Department', 'Expertise', 'Email', 'Phone', 'Mode', 'Password', 'Assigned Projects'];
+      const rows = state.juries.map(j => [
+        j.juryId, j.name, j.isUtem ? 'Yes' : 'No', j.faculty, j.institution, j.department,
+        j.expertise, j.email, j.phone, j.mode, j.password, (j.assignedProjects || []).join('; ')
+      ]);
+      triggerCSVDownload('iiDEX2027_Jury_Directory.csv', [headers, ...rows]);
+      showToast('Registered Juries Directory CSV exported.', 'success');
+    };
+
+    // Start Application
+    window.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>
