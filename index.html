@@ -271,7 +271,7 @@
                 <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Registered Email Address</label>
                 <div class="relative">
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-envelope"></i></span>
-                  <input type="email" id="jury-login-email" required placeholder="name@institution.edu" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] focus:border-[#6B1D7B] outline-none text-sm" />
+                  <input type="email" id="jury-login-email" required placeholder="e.g., jury@institution.edu" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-[#6B1D7B] focus:border-[#6B1D7B] outline-none text-sm" />
                 </div>
               </div>
 
@@ -1015,13 +1015,24 @@
 
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Official Reference Number</label>
-              <input type="text" id="settings-letter-ref" value="iiDEX2027/ADMIN/JURY/01" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">Official Reference Number (Rujukan Kami)</label>
+              <input type="text" id="settings-letter-ref" value="UTEM.100-12/1/6(40)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Letter Date (Tarikh)</label>
+                <input type="text" id="settings-letter-date" value="19 Mei 2027 / 13 Zulhijjah 1448H" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Judging End | Event End Date</label>
+                <input type="text" id="settings-letter-dates" value="31 Mei 2027 | 10 Jun 2027" placeholder="Judging End | Event End" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+              </div>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Signatory Name &amp; Title (Separate with | )</label>
-              <input type="text" id="settings-letter-signer" value="PROF. DR. ZULKIFLI BIN MOHD ROSLI | Admin &amp; Judging Secretariat, iiDEX 2027" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">Signatory Name, Title &amp; Faculty (Separate with | )</label>
+              <input type="text" id="settings-letter-signer" value="PROFESOR MADYA TS. DR. ROSTAM AFFENDI BIN HAMZAH | Dekan | Fakulti Teknologi dan Kejuruteraan Elektrik | Universiti Teknikal Malaysia Melaka" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
             </div>
 
             <div>
@@ -1204,8 +1215,10 @@
         showScoreToJury: true,
         teamsSheetUrl: 'https://teams.microsoft.com',
         masterKey: 'IIDEX2027-MASTER',
-        letterRef: 'iiDEX2027/ADMIN/JURY/01',
-        letterSigner: 'PROF. DR. ZULKIFLI BIN MOHD ROSLI | Admin & Judging Secretariat, iiDEX 2027',
+        letterRef: 'UTEM.100-12/1/6(40)',
+        letterDate: '19 Mei 2027 / 13 Zulhijjah 1448H',
+        letterDates: '31 Mei 2027 | 10 Jun 2027',
+        letterSigner: 'PROFESOR MADYA TS. DR. ROSTAM AFFENDI BIN HAMZAH | Dekan | Fakulti Teknologi dan Kejuruteraan Elektrik | Universiti Teknikal Malaysia Melaka',
         signatureDataUrl: ''
       },
       session: null,
@@ -1273,128 +1286,16 @@
     }
 
     // =========================================================================
-    // INITIALIZE FIREBASE & REAL-TIME LISTENERS
-    // =========================================================================
-    async function bootstrapApp() {
-      loadLocalBackup();
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-
-        await seedCloudDefaults();
-        attachRealtimeListeners();
-        updateCloudBadge(true);
-      } catch (err) {
-        console.warn('Firestore unavailable, running with localStorage fallback:', err);
-        updateCloudBadge(false);
-        revealApp();
-      }
-    }
-
-    async function seedCloudDefaults() {
-      if (!db) return;
-      try {
-        const configRef = doc(db, 'iidex_settings', 'config');
-        const configSnap = await getDoc(configRef);
-        if (!configSnap.exists()) {
-          await setDoc(configRef, state.settings);
-          for (const proj of DEFAULT_PROJECTS) {
-            await setDoc(doc(db, 'iidex_projects', proj.projectId), proj);
-          }
-        }
-      } catch (err) {
-        console.warn('Seed skipped:', err.message);
-      }
-    }
-
-    function attachRealtimeListeners() {
-      if (!db) return;
-      let readyStreams = 0;
-      const onStreamReady = () => {
-        readyStreams++;
-        if (readyStreams >= 5) revealApp();
-      };
-
-      // 1. iidex_settings ('config')
-      onSnapshot(doc(db, 'iidex_settings', 'config'), (snap) => {
-        if (snap.exists()) {
-          state.settings = { ...state.settings, ...snap.data() };
-          saveLocalBackup();
-          syncSettingsForm();
-          if (state.session?.role === 'jury' || state.session?.role === 'demo') renderJuryWorkspace();
-        }
-        onStreamReady();
-      }, () => { updateCloudBadge(false); onStreamReady(); });
-
-      // 2. iidex_juries
-      onSnapshot(collection(db, 'iidex_juries'), (snap) => {
-        const arr = [];
-        snap.forEach(d => arr.push(d.data()));
-        state.juries = mergeByKey(state.juries, arr, 'email');
-        state.juries.sort((a, b) => (a.seqNumber || 0) - (b.seqNumber || 0));
-        saveLocalBackup();
-        refreshActiveView();
-        onStreamReady();
-      }, () => onStreamReady());
-
-      // 3. iidex_admins
-      onSnapshot(collection(db, 'iidex_admins'), (snap) => {
-        const arr = [];
-        snap.forEach(d => arr.push(d.data()));
-        state.admins = mergeByKey(state.admins, arr, 'email');
-        saveLocalBackup();
-        refreshActiveView();
-        onStreamReady();
-      }, () => onStreamReady());
-
-      // 4. iidex_projects
-      onSnapshot(collection(db, 'iidex_projects'), (snap) => {
-        const arr = [];
-        snap.forEach(d => arr.push(d.data()));
-        arr.sort((a, b) => a.projectId.localeCompare(b.projectId));
-        if (arr.length > 0) state.projects = arr;
-        saveLocalBackup();
-        refreshActiveView();
-        onStreamReady();
-      }, () => onStreamReady());
-
-      // 5. iidex_evaluations
-      onSnapshot(collection(db, 'iidex_evaluations'), (snap) => {
-        const arr = [];
-        snap.forEach(d => arr.push(d.data()));
-        state.evaluations = arr;
-        saveLocalBackup();
-        refreshActiveView();
-        onStreamReady();
-      }, () => onStreamReady());
-    }
-
-    function revealApp() {
-      document.getElementById('screen-loading').classList.add('hidden');
-      renderRubricCriteria();
-      if (!state.session) {
-        document.getElementById('screen-auth').classList.remove('hidden');
-      }
-    }
-
-    function refreshActiveView() {
-      if (state.session?.role === 'jury' || state.session?.role === 'demo') {
-        renderJuryWorkspace();
-      } else if (state.session?.role === 'admin') {
-        renderAdminWorkspace();
-      }
-    }
-
-    // =========================================================================
-    // TOASTS, MODALS & CLIPBOARD UTILITIES
+    // UI HELPERS (TOASTS, MODALS, SCREEN SWITCHING)
     // =========================================================================
     window.showToast = function(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const styles = {
+      if (!container) return;
+      const colors = {
         success: 'bg-emerald-600 text-white border-emerald-700',
         error: 'bg-rose-600 text-white border-rose-700',
         warning: 'bg-amber-500 text-slate-950 border-amber-600',
-        info: 'bg-[#0B1F3A] text-white border-slate-700'
+        info: 'bg-[#0B1F3A] text-white border-slate-800'
       };
       const icons = {
         success: 'fa-circle-check',
@@ -1402,57 +1303,171 @@
         warning: 'fa-triangle-exclamation',
         info: 'fa-circle-info'
       };
-
       const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium transition-opacity duration-300 ${styles[type] || styles.info}`;
-      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base"></i><div class="flex-1">${message}</div>`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span class="flex-1">${message}</span>`;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 4200);
+      }, 3600);
     };
 
     window.openModal = function(html) {
-      document.getElementById('app-modal-body').innerHTML = html;
-      document.getElementById('app-modal').classList.remove('hidden');
+      const modal = document.getElementById('app-modal');
+      const body = document.getElementById('app-modal-body');
+      body.innerHTML = html;
+      modal.classList.remove('hidden');
     };
 
     window.closeModal = function() {
       document.getElementById('app-modal').classList.add('hidden');
     };
 
-    window.copyText = function(text, label = 'Credentials') {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
+    window.copyToClipboard = function(text, label = 'Copied') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
       document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(`${label} copied to clipboard!`, 'success');
+      document.body.removeChild(temp);
+      showToast(`${label}: ${text}`, 'success');
     };
 
+    function computeMedalTier(score) {
+      if (score >= 80) return 'Gold Medal';
+      if (score >= 70) return 'Silver Medal';
+      if (score >= 60) return 'Bronze Medal';
+      return 'Certificate of Participation';
+    }
+
+    function showScreen(name) {
+      ['loading', 'auth', 'jury', 'admin'].forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.toggle('hidden', s !== name);
+      });
+
+      const userBox = document.getElementById('header-user-box');
+      if (state.session && (name === 'jury' || name === 'admin')) {
+        userBox.classList.remove('hidden');
+        userBox.classList.add('flex');
+        document.getElementById('header-user-name').textContent = state.session.name;
+        document.getElementById('header-user-role').textContent = state.session.role === 'admin'
+          ? 'Authorized Admin'
+          : `Jury ID: ${state.session.juryId} (${state.session.mode})`;
+      } else {
+        userBox.classList.add('hidden');
+        userBox.classList.remove('flex');
+      }
+    }
+
     // =========================================================================
-    // AUTHENTICATION TABS & REGISTRATION LOGIC
+    // FIREBASE CLOUD INITIALIZATION & BOOTSTRAP
+    // =========================================================================
+    async function bootstrapApp() {
+      loadLocalBackup();
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+
+        // Ensure default projects exist if cloud is empty
+        const sampleCheck = await getDoc(doc(db, 'iidex_projects', 'IIDEX-001'));
+        if (!sampleCheck.exists() && state.projects.length > 0) {
+          for (const proj of state.projects) {
+            await setDoc(doc(db, 'iidex_projects', proj.projectId), proj);
+          }
+        }
+
+        // Real-time listeners for all collections
+        onSnapshot(collection(db, 'iidex_juries'), snap => {
+          const cloudJuries = snap.docs.map(d => d.data());
+          state.juries = mergeByKey(state.juries, cloudJuries, 'juryId');
+          saveLocalBackup();
+          updateCloudBadge(true);
+          if (state.session?.role === 'jury') renderJuryWorkspace();
+          if (state.session?.role === 'admin') renderAdminWorkspace();
+        }, () => updateCloudBadge(false));
+
+        onSnapshot(collection(db, 'iidex_admins'), snap => {
+          const cloudAdmins = snap.docs.map(d => d.data());
+          state.admins = mergeByKey(state.admins, cloudAdmins, 'email');
+          saveLocalBackup();
+          if (state.session?.role === 'admin') syncSettingsForm();
+        });
+
+        onSnapshot(collection(db, 'iidex_projects'), snap => {
+          if (!snap.empty) {
+            state.projects = snap.docs.map(d => d.data()).sort((a, b) => a.projectId.localeCompare(b.projectId));
+            saveLocalBackup();
+          }
+          if (state.session?.role === 'jury') renderJuryWorkspace();
+          if (state.session?.role === 'admin') renderAdminWorkspace();
+        });
+
+        onSnapshot(collection(db, 'iidex_evaluations'), snap => {
+          const cloudEvals = snap.docs.map(d => d.data());
+          state.evaluations = mergeByKey(state.evaluations, cloudEvals, 'evalKey');
+          saveLocalBackup();
+          if (state.session?.role === 'jury') renderJuryWorkspace();
+          if (state.session?.role === 'admin') renderAdminWorkspace();
+        });
+
+        onSnapshot(doc(db, 'iidex_settings', 'config'), snap => {
+          if (snap.exists()) {
+            state.settings = { ...state.settings, ...snap.data() };
+            saveLocalBackup();
+            if (state.session?.role === 'jury') renderJuryWorkspace();
+            if (state.session?.role === 'admin') syncSettingsForm();
+          }
+        });
+
+        updateCloudBadge(true);
+      } catch (err) {
+        console.warn('Running in offline/local backup mode:', err);
+        updateCloudBadge(false);
+      }
+
+      // Restore active session if stored in sessionStorage
+      try {
+        const savedSession = sessionStorage.getItem('iidex2027_session');
+        if (savedSession) {
+          state.session = JSON.parse(savedSession);
+          if (state.session.role === 'admin') {
+            showScreen('admin');
+            renderAdminWorkspace();
+            return;
+          }
+          if (state.session.role === 'jury') {
+            showScreen('jury');
+            renderJuryWorkspace();
+            return;
+          }
+        }
+      } catch (e) { /* ignore session errors */ }
+
+      showScreen('auth');
+    }
+
+    // =========================================================================
+    // PORTAL TABS & AUTHENTICATION HANDLERS
     // =========================================================================
     window.switchPrimaryPortal = function(portal) {
       const isJury = portal === 'jury';
       document.getElementById('portal-body-jury').classList.toggle('hidden', !isJury);
       document.getElementById('portal-body-admin').classList.toggle('hidden', isJury);
 
-      const jBtn = document.getElementById('primary-tab-jury');
-      const aBtn = document.getElementById('primary-tab-admin');
-      if (isJury) {
-        jBtn.className = 'py-4 px-4 text-xs sm:text-sm font-extrabold text-[#0B1F3A] bg-white border-b-2 border-[#6B1D7B] flex items-center justify-center gap-2 transition';
-        aBtn.className = 'py-4 px-4 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition';
-      } else {
-        aBtn.className = 'py-4 px-4 text-xs sm:text-sm font-extrabold text-[#0B1F3A] bg-white border-b-2 border-[#6B1D7B] flex items-center justify-center gap-2 transition';
-        jBtn.className = 'py-4 px-4 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition';
-      }
+      document.getElementById('primary-tab-jury').className = isJury
+        ? 'py-4 px-4 text-xs sm:text-sm font-extrabold text-[#0B1F3A] bg-white border-b-2 border-[#6B1D7B] flex items-center justify-center gap-2 transition'
+        : 'py-4 px-4 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition';
+
+      document.getElementById('primary-tab-admin').className = !isJury
+        ? 'py-4 px-4 text-xs sm:text-sm font-extrabold text-[#0B1F3A] bg-white border-b-2 border-[#6B1D7B] flex items-center justify-center gap-2 transition'
+        : 'py-4 px-4 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2 transition';
     };
 
-    window.switchJurySubTab = function(sub) {
-      const isSignIn = sub === 'signin';
+    window.switchJurySubTab = function(tab) {
+      const isSignIn = tab === 'signin';
       document.getElementById('jury-form-signin').classList.toggle('hidden', !isSignIn);
       document.getElementById('jury-form-register').classList.toggle('hidden', isSignIn);
 
@@ -1465,8 +1480,8 @@
         : 'flex-1 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
     };
 
-    window.switchAdminSubTab = function(sub) {
-      const isSignIn = sub === 'signin';
+    window.switchAdminSubTab = function(tab) {
+      const isSignIn = tab === 'signin';
       document.getElementById('admin-form-signin').classList.toggle('hidden', !isSignIn);
       document.getElementById('admin-form-register').classList.toggle('hidden', isSignIn);
 
@@ -1480,23 +1495,15 @@
     };
 
     window.toggleUtemFacultySelect = function() {
-      const isUtem = document.getElementById('reg-is-utem').checked;
+      const checked = document.getElementById('reg-is-utem').checked;
       const box = document.getElementById('reg-utem-faculty-box');
-      const facSelect = document.getElementById('reg-jury-faculty');
-      const instInput = document.getElementById('reg-jury-institution');
-
-      if (isUtem) {
-        box.classList.remove('hidden');
-        facSelect.required = true;
-        if (!instInput.value) instInput.value = 'Universiti Teknikal Malaysia Melaka (UTeM)';
-      } else {
-        box.classList.add('hidden');
-        facSelect.required = false;
-        facSelect.value = '';
+      box.classList.toggle('hidden', !checked);
+      if (checked && !document.getElementById('reg-jury-institution').value.trim()) {
+        document.getElementById('reg-jury-institution').value = 'Universiti Teknikal Malaysia Melaka (UTeM)';
       }
     };
 
-    function generate8CharPassword() {
+    function generateJuryPassword() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let pwd = '';
       for (let i = 0; i < 8; i++) {
@@ -1505,12 +1512,11 @@
       return pwd;
     }
 
-    // 1. Register New Jury -> Sequential JFx / JOx + 8-Char Password
     window.handleJuryRegistration = async function(e) {
       e.preventDefault();
       const name = document.getElementById('reg-jury-name').value.trim();
       const isUtem = document.getElementById('reg-is-utem').checked;
-      const faculty = isUtem ? document.getElementById('reg-jury-faculty').value : '-';
+      const faculty = isUtem ? (document.getElementById('reg-jury-faculty').value || '-') : '-';
       const institution = document.getElementById('reg-jury-institution').value.trim();
       const department = document.getElementById('reg-jury-department').value.trim();
       const expertise = document.getElementById('reg-jury-expertise').value.trim();
@@ -1518,24 +1524,24 @@
       const phone = document.getElementById('reg-jury-phone').value.trim();
       const mode = document.querySelector('input[name="reg-jury-mode"]:checked').value;
 
-      if (isUtem && !faculty) {
-        showToast('Please select your UTeM Faculty.', 'error');
+      if (isUtem && faculty === '-') {
+        showToast('Please select your UTeM Faculty.', 'warning');
         return;
       }
 
       if (state.juries.some(j => j.email.toLowerCase() === email)) {
-        showToast('This email address is already registered. Please sign in using the Jury Sign In tab.', 'error');
+        showToast('This email is already registered. Please sign in using your Jury credentials.', 'error');
         return;
       }
 
-      const modeCount = state.juries.filter(j => j.mode === mode).length;
-      const nextIndex = modeCount + 1;
-      const juryId = `${mode === 'F2F' ? 'JF' : 'JO'}${nextIndex}`;
-      const password = generate8CharPassword();
+      // Sequential ID generation: JF1, JF2... for F2F; JO1, JO2... for Online
+      const prefix = mode === 'F2F' ? 'JF' : 'JO';
+      const sameModeCount = state.juries.filter(j => j.mode === mode && !j.juryId.includes('DEMO')).length;
+      const juryId = `${prefix}${sameModeCount + 1}`;
+      const password = generateJuryPassword();
 
       const newJury = {
         juryId,
-        seqNumber: state.juries.length + 1,
         name,
         isUtem,
         faculty,
@@ -1547,63 +1553,61 @@
         mode,
         password,
         assignedProjects: [],
-        createdAt: new Date().toISOString()
+        registeredAt: new Date().toISOString()
       };
+
+      state.juries.push(newJury);
+      saveLocalBackup();
 
       try {
         if (db && isCloudConnected) {
           await setDoc(doc(db, 'iidex_juries', juryId), newJury);
-        } else {
-          state.juries.push(newJury);
-          saveLocalBackup();
         }
+      } catch (err) {
+        console.warn('Saved jury locally; cloud write skipped:', err);
+      }
 
-        document.getElementById('form-register-jury').reset();
-        toggleUtemFacultySelect();
+      e.target.reset();
+      document.getElementById('reg-utem-faculty-box').classList.add('hidden');
+      switchJurySubTab('signin');
+      document.getElementById('jury-login-email').value = email;
+      document.getElementById('jury-login-password').value = password;
 
-        const credText = `iiDEX 2027 Jury Credentials\nJury ID: ${juryId}\nName: ${name}\nEmail: ${email}\nPassword: ${password}\nMode: ${mode}`;
-        openModal(`
-          <div class="p-6 sm:p-8 text-center">
-            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
-              <i class="fa-solid fa-circle-check"></i>
+      openModal(`
+        <div class="p-6 sm:p-8 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900">Jury Registration Successful!</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Please save your official Jury ID and generated password below for sign in.</p>
+
+          <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2.5 text-xs sm:text-sm">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+              <span class="text-slate-500 font-medium">Assigned Jury ID:</span>
+              <span class="font-mono font-extrabold text-base text-[#6B1D7B]">${juryId} (${mode})</span>
             </div>
-            <h3 class="text-xl font-extrabold text-slate-900">Jury Registration Complete</h3>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1">Your sequential Jury ID and password have been generated. Please copy and save your credentials below:</p>
-
-            <div class="mt-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2.5 text-xs sm:text-sm">
-              <div class="flex justify-between items-center border-b border-slate-200 pb-2">
-                <span class="text-slate-500">Assigned Jury ID (${mode}):</span>
-                <span class="font-mono text-lg font-extrabold text-[#0B1F3A] bg-purple-100 px-2.5 py-0.5 rounded">${juryId}</span>
-              </div>
-              <div class="flex justify-between items-center border-b border-slate-200 pb-2">
-                <span class="text-slate-500">Login Email:</span>
-                <span class="font-semibold text-slate-900">${email}</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-slate-500">8-Character Password:</span>
-                <span class="font-mono font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">${password}</span>
-              </div>
+            <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+              <span class="text-slate-500 font-medium">Registered Email:</span>
+              <span class="font-bold text-slate-900">${email}</span>
             </div>
-
-            <div class="mt-6 flex flex-col sm:flex-row gap-3">
-              <button type="button" onclick="copyText(\`${credText}\`, 'Jury Credentials')" class="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-copy"></i>
-                <span>Copy Credentials</span>
-              </button>
-              <button type="button" onclick="activateJurySession('${juryId}')" class="flex-1 py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                <span>Proceed to Judging Portal</span>
-              </button>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-500 font-medium">Generated Password:</span>
+              <span class="font-mono font-extrabold text-base text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded border border-rose-200">${password}</span>
             </div>
           </div>
-        `);
-      } catch (err) {
-        console.error(err);
-        showToast('Error saving registration. Please check your connection and try again.', 'error');
-      }
+
+          <div class="flex flex-col sm:flex-row gap-3 mt-6">
+            <button type="button" onclick="copyToClipboard('Jury ID: ${juryId} | Email: ${email} | Password: ${password}', 'Credentials copied')" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition">
+              <i class="fa-solid fa-copy mr-1.5"></i> Copy Credentials
+            </button>
+            <button type="button" onclick="closeModal()" class="flex-1 py-3 px-4 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-xs sm:text-sm transition">
+              Proceed to Sign In
+            </button>
+          </div>
+        </div>
+      `);
     };
 
-    // 2. Jury Sign In
     window.handleJurySignIn = function(e) {
       e.preventDefault();
       const email = document.getElementById('jury-login-email').value.trim().toLowerCase();
@@ -1611,253 +1615,131 @@
 
       const jury = state.juries.find(j => j.email.toLowerCase() === email && j.password === password);
       if (!jury) {
-        showToast('Invalid email or password. Please verify your registered credentials.', 'error');
+        showToast('Invalid email or password. Please check your registered Jury credentials.', 'error');
         return;
       }
-      activateJurySession(jury.juryId);
-    };
 
-    window.activateJurySession = function(juryId) {
-      closeModal();
-      const jury = state.juries.find(j => j.juryId === juryId);
-      if (!jury) return;
-
-      state.session = { role: 'jury', juryId: jury.juryId };
-      enterWorkspaceUI(jury.name, `Jury Panel (${jury.juryId} • ${jury.mode})`, 'jury');
+      state.session = { role: 'jury', juryId: jury.juryId, name: jury.name, mode: jury.mode, isDemo: false };
+      sessionStorage.setItem('iidex2027_session', JSON.stringify(state.session));
+      showScreen('jury');
       renderJuryWorkspace();
-      showToast(`Signed in as ${jury.name} (${jury.juryId}).`, 'success');
+      showToast(`Welcome, ${jury.name} (${jury.juryId})!`, 'success');
     };
 
-    // 3. Dummy Sandbox Demo Login (Strictly Dummy Accounts - Never Real Juries)
     window.loginAsDummyDemo = function(mode) {
       const isF2F = mode === 'F2F';
       const dummyProfile = {
         juryId: isF2F ? 'JF-DEMO' : 'JO-DEMO',
-        name: isF2F ? 'Demo Jury F2F' : 'Demo Jury Online',
-        isUtem: true,
-        faculty: 'FTMK - Faculty of Information and Communication Technology',
+        name: isF2F ? 'Demo Jury F2F (Sandbox)' : 'Demo Jury Online (Sandbox)',
+        faculty: 'Faculty of Electrical Technology and Engineering (FTKE)',
         institution: 'Universiti Teknikal Malaysia Melaka (UTeM)',
-        department: 'Sandbox Evaluation Panel',
-        expertise: 'Innovation & Design Demonstration',
-        email: isF2F ? 'demo.f2f@sandbox.local' : 'demo.online@sandbox.local',
-        phone: '+6000-0000000',
+        department: 'Innovation Evaluation Sandbox',
+        expertise: 'Engineering & Applied Innovation',
+        email: isF2F ? 'demo.f2f@iidex2027.example' : 'demo.online@iidex2027.example',
+        phone: '+600-0000000',
         mode,
-        assignedProjects: isF2F ? ['IIDEX-001', 'IIDEX-002'] : ['IIDEX-004', 'IIDEX-005']
+        assignedProjects: state.projects.filter(p => p.mode === mode).slice(0, 2).map(p => p.projectId)
       };
 
-      state.session = { role: 'demo', demoProfile: dummyProfile };
-      enterWorkspaceUI(dummyProfile.name, `Sandbox Mode (${dummyProfile.juryId})`, 'jury');
+      state.session = {
+        role: 'jury',
+        juryId: dummyProfile.juryId,
+        name: dummyProfile.name,
+        mode: dummyProfile.mode,
+        isDemo: true,
+        demoProfile
+      };
+      sessionStorage.setItem('iidex2027_session', JSON.stringify(state.session));
+      showScreen('jury');
       renderJuryWorkspace();
-      showToast(`Entered Sandbox Mode as ${dummyProfile.name} (${dummyProfile.juryId}).`, 'info');
+      showToast(`Entered Sandbox Preview as ${dummyProfile.name}`, 'info');
     };
 
-    // 4. Register Admin (Protected by Organizer Master Key)
     window.handleAdminRegistration = async function(e) {
       e.preventDefault();
       const name = document.getElementById('reg-admin-name').value.trim();
       const email = document.getElementById('reg-admin-email').value.trim().toLowerCase();
       const password = document.getElementById('reg-admin-password').value.trim();
-      const masterKeyInput = document.getElementById('reg-admin-masterkey').value.trim();
-
+      const enteredKey = document.getElementById('reg-admin-masterkey').value.trim();
       const validKey = (state.settings.masterKey || 'IIDEX2027-MASTER').trim();
-      if (masterKeyInput.toUpperCase() !== validKey.toUpperCase()) {
-        showToast('Invalid Organizer Master Key. Use IIDEX2027-MASTER.', 'error');
+
+      if (enteredKey !== validKey) {
+        showToast('Invalid Organizer Master Key. Admin registration denied.', 'error');
         return;
       }
 
-      const adminDocId = email.replace(/[^a-z0-9]/g, '_');
-      const newAdmin = {
-        adminId: adminDocId,
-        name,
-        email,
-        password,
-        createdAt: new Date().toISOString()
-      };
-
-      // Update or add in memory & localStorage immediately so sign-in always succeeds
-      const existingIdx = state.admins.findIndex(a => a.email.toLowerCase() === email);
-      if (existingIdx >= 0) {
-        state.admins[existingIdx] = newAdmin;
-      } else {
-        state.admins.push(newAdmin);
-      }
+      const newAdmin = { name, email, password, createdAt: new Date().toISOString() };
+      state.admins = mergeByKey(state.admins, [newAdmin], 'email');
       saveLocalBackup();
 
       try {
-        if (db) {
-          await setDoc(doc(db, 'iidex_admins', adminDocId), newAdmin);
-          updateCloudBadge(true);
+        if (db && isCloudConnected) {
+          await setDoc(doc(db, 'iidex_admins', email), newAdmin);
         }
       } catch (err) {
-        console.warn('Cloud admin write restricted; saved locally:', err);
-        updateCloudBadge(false);
+        console.warn('Admin saved locally; cloud write skipped:', err);
       }
 
-      document.getElementById('form-register-admin').reset();
-      showToast('Admin account registered! Opening Admin Dashboard...', 'success');
-      activateAdminSession(newAdmin);
+      e.target.reset();
+      state.session = { role: 'admin', name: newAdmin.name, email: newAdmin.email };
+      sessionStorage.setItem('iidex2027_session', JSON.stringify(state.session));
+      showScreen('admin');
+      renderAdminWorkspace();
+      showToast(`Admin account registered! Signed in as ${newAdmin.name}.`, 'success');
     };
 
-    // 5. Admin Sign In (Verified Against Registered Admins in Memory, LocalStorage & Firestore)
     window.handleAdminSignIn = async function(e) {
       e.preventDefault();
       const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
       const password = document.getElementById('admin-login-password').value.trim();
 
-      // Reload local backup first in case another tab saved it
-      loadLocalBackup();
-
       let admin = state.admins.find(a => a.email.toLowerCase() === email && a.password === password);
 
-      // Direct Firestore lookup in case snapshot hasn't synced yet
-      if (!admin && db) {
+      // Direct cloud fallback check if not yet in memory
+      if (!admin && db && isCloudConnected) {
         try {
-          const adminDocId = email.replace(/[^a-z0-9]/g, '_');
-          const snap = await getDoc(doc(db, 'iidex_admins', adminDocId));
+          const snap = await getDoc(doc(db, 'iidex_admins', email));
           if (snap.exists() && snap.data().password === password) {
             admin = snap.data();
             state.admins = mergeByKey(state.admins, [admin], 'email');
             saveLocalBackup();
           }
-        } catch (err) {
-          console.warn('Direct admin lookup skipped:', err);
-        }
+        } catch (err) { /* ignore */ }
       }
 
-      // Bootstrap fallback if no Admin has been registered yet
+      // Bootstrap fallback if zero admins have been registered yet
       if (!admin && state.admins.length === 0 && email === 'admin@utem.edu.my' && password === 'admin2027') {
-        admin = {
-          adminId: 'admin_utem_edu_my',
-          name: 'iiDEX 2027 Chief Administrator',
-          email: 'admin@utem.edu.my',
-          password: 'admin2027',
-          createdAt: new Date().toISOString()
-        };
-        state.admins.push(admin);
-        saveLocalBackup();
+        admin = { name: 'iiDEX 2027 Admin', email: 'admin@utem.edu.my' };
       }
 
       if (!admin) {
-        const registeredCount = state.admins.length;
-        showToast(
-          registeredCount === 0
-            ? 'No Admin registered yet. Please click "Register Admin" tab and use Master Key: IIDEX2027-MASTER.'
-            : 'Email or password did not match any registered Admin account.',
-          'error'
-        );
+        showToast('Access denied. Please register your Admin account first or verify your email and password.', 'error');
         return;
       }
 
-      activateAdminSession(admin);
-      showToast(`Welcome, ${admin.name}!`, 'success');
-    };
-
-    function activateAdminSession(admin) {
-      state.session = { role: 'admin', adminEmail: admin.email, adminName: admin.name };
-      enterWorkspaceUI(admin.name, 'Admin & Judging Secretariat', 'admin');
+      state.session = { role: 'admin', name: admin.name, email: admin.email };
+      sessionStorage.setItem('iidex2027_session', JSON.stringify(state.session));
+      showScreen('admin');
       renderAdminWorkspace();
-    }
-
-    function enterWorkspaceUI(displayName, displayRole, targetScreen) {
-      document.getElementById('screen-auth').classList.add('hidden');
-      document.getElementById('screen-jury').classList.toggle('hidden', targetScreen !== 'jury');
-      document.getElementById('screen-admin').classList.toggle('hidden', targetScreen !== 'admin');
-
-      const userBox = document.getElementById('header-user-box');
-      userBox.classList.remove('hidden');
-      userBox.classList.add('flex');
-      document.getElementById('header-user-name').textContent = displayName;
-      document.getElementById('header-user-role').textContent = displayRole;
-    }
+      showToast(`Welcome back, ${admin.name}!`, 'success');
+    };
 
     window.handleLogout = function() {
       state.session = null;
-      document.getElementById('screen-jury').classList.add('hidden');
-      document.getElementById('screen-admin').classList.add('hidden');
-      document.getElementById('screen-auth').classList.remove('hidden');
-
-      const userBox = document.getElementById('header-user-box');
-      userBox.classList.add('hidden');
-      userBox.classList.remove('flex');
+      state.draftScores = {};
+      sessionStorage.removeItem('iidex2027_session');
+      showScreen('auth');
       showToast('Signed out successfully.', 'info');
     };
 
     // =========================================================================
-    // JURY DASHBOARD & 100-MARK RUBRIC (STRICTLY NO AWARD SCALES OR MEDALS)
+    // JURY WORKSPACE & OFFICIAL 100-MARK RUBRIC LOGIC
+    // (NO AWARD SCALES OR MEDAL BRACKETS DISPLAYED ANYWHERE IN JURY VIEW)
     // =========================================================================
     function getActiveJuryProfile() {
-      if (!state.session) return null;
-      if (state.session.role === 'demo') return state.session.demoProfile;
+      if (!state.session || state.session.role !== 'jury') return null;
+      if (state.session.isDemo) return state.session.demoProfile;
       return state.juries.find(j => j.juryId === state.session.juryId) || null;
-    }
-
-    function renderRubricCriteria() {
-      const container = document.getElementById('rubric-criteria-list');
-      let currentGroup = '';
-
-      container.innerHTML = RUBRIC_ITEMS.map((item) => {
-        const showHeader = item.group !== currentGroup;
-        currentGroup = item.group;
-
-        let pills = '';
-        for (let val = 1; val <= 10; val++) {
-          pills += `
-            <button type="button" onclick="selectRubricScore('${item.id}', ${val})" id="pill-${item.id}-${val}" class="pill-${item.id} score-pill h-9 sm:h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-700">
-              ${val}
-            </button>
-          `;
-        }
-
-        return `
-          <div class="space-y-3">
-            ${showHeader ? `
-              <div class="bg-[#0B1F3A]/5 border-l-4 border-[#6B1D7B] px-3.5 py-2 rounded-r-lg">
-                <h3 class="text-xs sm:text-sm font-extrabold text-[#0B1F3A] uppercase tracking-wide">${item.group}</h3>
-              </div>
-            ` : ''}
-
-            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-slate-300 transition">
-              <div class="flex flex-wrap items-start justify-between gap-2 mb-1.5">
-                <h4 class="text-sm font-bold text-slate-900">${item.title} <span class="text-xs font-semibold text-[#6B1D7B]">(${item.max} Marks)</span></h4>
-                <span id="score-tag-${item.id}" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700">Score: - / 10</span>
-              </div>
-              <p class="text-xs text-slate-600 mb-3 leading-relaxed">${item.expectation}</p>
-
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3 text-[11px]">
-                <div class="p-2 rounded-lg bg-rose-50/80 border border-rose-200/80 text-rose-900">${item.s1_3}</div>
-                <div class="p-2 rounded-lg bg-amber-50/80 border border-amber-200/80 text-amber-900">${item.s4_7}</div>
-                <div class="p-2 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-emerald-900">${item.s8_10}</div>
-              </div>
-
-              <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                ${pills}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.selectRubricScore = function(itemId, value) {
-      state.draftScores[itemId] = value;
-
-      document.querySelectorAll(`.pill-${itemId}`).forEach(btn => btn.classList.remove('selected'));
-      const active = document.getElementById(`pill-${itemId}-${value}`);
-      if (active) active.classList.add('selected');
-
-      const tag = document.getElementById(`score-tag-${itemId}`);
-      if (tag) {
-        tag.textContent = `Score: ${value} / 10`;
-        tag.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#0B1F3A] text-amber-400';
-      }
-
-      refreshLiveNumericTotal();
-    };
-
-    function refreshLiveNumericTotal() {
-      const sum = Object.values(state.draftScores).reduce((acc, v) => acc + (Number(v) || 0), 0);
-      const valEl = document.getElementById('jd-live-score-value');
-      if (valEl) valEl.textContent = sum;
     }
 
     function renderJuryWorkspace() {
@@ -1866,151 +1748,184 @@
 
       document.getElementById('jd-jury-id').textContent = jury.juryId;
       document.getElementById('jd-jury-name').textContent = jury.name;
-      document.getElementById('jd-jury-mode').textContent = jury.mode === 'F2F' ? 'Face-to-Face (F2F)' : 'Online';
+      document.getElementById('jd-jury-mode').textContent = jury.mode === 'F2F' ? 'Face-to-Face (F2F)' : 'Online Evaluation';
       document.getElementById('jd-jury-inst').textContent = `${jury.institution}${jury.faculty && jury.faculty !== '-' ? ' • ' + jury.faculty : ''}`;
-      document.getElementById('jd-jury-exp').textContent = `Expertise: ${jury.expertise} | Department: ${jury.department}`;
+      document.getElementById('jd-jury-exp').textContent = `Expertise: ${jury.expertise}`;
 
-      // Respect Admin score visibility toggle (Numeric only, never medal tiers)
+      // Toggle live score card visibility based on Admin setting
       const scoreCard = document.getElementById('jd-live-score-card');
       scoreCard.classList.toggle('hidden', !state.settings.showScoreToJury);
 
-      const assigned = jury.assignedProjects || [];
-      const myEvaluations = state.evaluations.filter(ev => ev.juryId === jury.juryId);
-      const completedSet = new Set(myEvaluations.map(ev => ev.projectId));
+      const assignedIds = jury.assignedProjects || [];
+      const completedIds = assignedIds.filter(pid =>
+        state.evaluations.some(ev => ev.juryId === jury.juryId && ev.projectId === pid)
+      );
 
-      const doneCount = assigned.filter(pid => completedSet.has(pid)).length;
-      const totalCount = assigned.length;
-      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+      const totalAssigned = assignedIds.length;
+      const doneCount = completedIds.length;
+      const pct = totalAssigned > 0 ? Math.round((doneCount / totalAssigned) * 100) : 0;
 
-      document.getElementById('jd-progress-fraction').textContent = `${doneCount} / ${totalCount}`;
+      document.getElementById('jd-assigned-badge').textContent = totalAssigned;
+      document.getElementById('jd-progress-fraction').textContent = `${doneCount} / ${totalAssigned}`;
       document.getElementById('jd-progress-bar').style.width = `${pct}%`;
 
       const apptBtn = document.getElementById('btn-generate-appointment');
-      if (totalCount > 0 && doneCount === totalCount) {
-        document.getElementById('jd-progress-hint').textContent = 'All assigned evaluations complete! Letter unlocked.';
+      const hintEl = document.getElementById('jd-progress-hint');
+      const allCompleted = totalAssigned > 0 && doneCount === totalAssigned;
+
+      if (allCompleted) {
         apptBtn.disabled = false;
-        apptBtn.className = 'px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shrink-0';
+        apptBtn.className = 'px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md bg-emerald-600 hover:bg-emerald-700 text-white shrink-0';
+        hintEl.textContent = 'All assigned evaluations complete! Letter unlocked.';
+        hintEl.className = 'text-[11px] text-emerald-700 font-bold mt-1';
       } else {
-        document.getElementById('jd-progress-hint').textContent = totalCount > 0
-          ? 'Complete all assigned projects to unlock letter'
-          : 'Awaiting project assignment by Admin';
         apptBtn.disabled = true;
         apptBtn.className = 'px-4 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed bg-slate-200 text-slate-500 shrink-0';
+        hintEl.textContent = totalAssigned === 0
+          ? 'Awaiting project assignment from Admin'
+          : `Complete ${totalAssigned - doneCount} remaining project(s) to unlock letter`;
+        hintEl.className = 'text-[11px] text-slate-500 mt-1';
       }
 
-      document.getElementById('jd-assigned-badge').textContent = totalCount;
+      // Populate Assigned List & Dropdown
       const listEl = document.getElementById('jd-assigned-list');
-      const dropdownEl = document.getElementById('rubric-project-dropdown');
-      const currentDropVal = dropdownEl.value;
+      const dropdown = document.getElementById('rubric-project-dropdown');
+      const prevSelected = dropdown.value;
 
-      dropdownEl.innerHTML = '<option value="">-- Choose Assigned Project --</option>';
-
-      if (totalCount === 0) {
-        listEl.innerHTML = `
-          <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950">
-            <i class="fa-solid fa-info-circle mr-1 text-[#6B1D7B]"></i> No projects are currently mapped to your profile. You may enter a <strong>Project ID</strong> manually in the evaluation form if instructed by the Admin.
-          </div>
-        `;
+      if (assignedIds.length === 0) {
+        listEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 text-center">No projects mapped yet. You may still enter a Project ID manually on the right.</div>';
       } else {
-        listEl.innerHTML = assigned.map(pid => {
+        listEl.innerHTML = assignedIds.map(pid => {
           const proj = state.projects.find(p => p.projectId === pid) || { projectId: pid, title: 'Assigned Innovation Project', leader: '-', category: '-' };
-          const ev = myEvaluations.find(x => x.projectId === pid);
-          const isDone = Boolean(ev);
-
-          const opt = document.createElement('option');
-          opt.value = pid;
-          opt.textContent = `${pid} — ${proj.title}${isDone ? ' (Evaluated)' : ''}`;
-          dropdownEl.appendChild(opt);
+          const existingEval = state.evaluations.find(ev => ev.juryId === jury.juryId && ev.projectId === pid);
+          const isDone = Boolean(existingEval);
 
           return `
-            <div onclick="loadProjectIntoRubric('${pid}')" class="cursor-pointer p-3.5 rounded-xl border transition ${isDone ? 'bg-emerald-50/60 border-emerald-200 hover:border-emerald-400' : 'bg-white border-slate-200 hover:border-[#6B1D7B]'}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-[#0B1F3A] text-amber-300">${pid}</span>
+            <button type="button" onclick="selectProjectForRubric('${pid}')" class="w-full text-left p-3.5 rounded-xl border transition ${isDone ? 'bg-emerald-50/60 border-emerald-200 hover:border-emerald-400' : 'bg-white border-slate-200 hover:border-[#6B1D7B] hover:bg-purple-50/40'}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono font-extrabold text-xs text-[#0B1F3A] bg-slate-100 px-2 py-0.5 rounded">${pid}</span>
                 ${isDone
-                  ? `<span class="text-[11px] font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Evaluated ${state.settings.showScoreToJury ? `(${ev.totalScore}/100)` : ''}</span>`
-                  : `<span class="text-[11px] font-bold text-[#6B1D7B]"><i class="fa-regular fa-clock mr-1"></i>Pending</span>`
-                }
+                  ? `<span class="text-[11px] font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Evaluated${state.settings.showScoreToJury ? ` (${existingEval.totalScore}/100)` : ''}</span>`
+                  : `<span class="text-[11px] font-bold text-amber-700"><i class="fa-regular fa-clock mr-1"></i>Pending</span>`}
               </div>
-              <p class="text-xs font-bold text-slate-900 mt-1.5 line-clamp-2">${proj.title}</p>
+              <p class="text-xs font-bold text-slate-900 line-clamp-2">${proj.title}</p>
               <p class="text-[11px] text-slate-500 mt-0.5 truncate">${proj.leader}</p>
-            </div>
+            </button>
           `;
         }).join('');
       }
 
-      if (currentDropVal && [...dropdownEl.options].some(o => o.value === currentDropVal)) {
-        dropdownEl.value = currentDropVal;
+      dropdown.innerHTML = '<option value="">-- Choose Assigned Project --</option>' +
+        assignedIds.map(pid => {
+          const proj = state.projects.find(p => p.projectId === pid);
+          return `<option value="${pid}">${pid}${proj ? ' — ' + proj.title : ''}</option>`;
+        }).join('');
+
+      if ([...dropdown.options].some(o => o.value === prevSelected)) {
+        dropdown.value = prevSelected;
       }
+
+      renderRubricCriteria();
     }
 
-    window.handleProjectDropdownChange = function(pid) {
-      document.getElementById('rubric-project-input').value = pid;
-      loadProjectIntoRubric(pid);
+    function renderRubricCriteria() {
+      const container = document.getElementById('rubric-criteria-list');
+      let lastGroup = '';
+
+      container.innerHTML = RUBRIC_ITEMS.map(item => {
+        const showGroupHeader = item.group !== lastGroup;
+        lastGroup = item.group;
+        const currentVal = state.draftScores[item.id] || 0;
+
+        const buttons = Array.from({ length: 10 }, (_, idx) => {
+          const score = idx + 1;
+          const selectedClass = currentVal === score ? 'selected' : 'bg-white text-slate-700 border-slate-300 hover:border-[#0B1F3A]';
+          return `<button type="button" onclick="setCriterionScore('${item.id}', ${score})" class="score-pill py-2 rounded-lg border text-xs sm:text-sm font-bold ${selectedClass}">${score}</button>`;
+        }).join('');
+
+        return `
+          ${showGroupHeader ? `<div class="pt-2 border-t border-slate-200 first:border-t-0 first:pt-0"><span class="inline-block px-3 py-1 rounded-lg bg-[#0B1F3A] text-amber-400 text-xs font-extrabold tracking-wide">${item.group}</span></div>` : ''}
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">${item.title}</h3>
+                <p class="text-xs text-slate-600 mt-0.5">${item.expectation}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-xs font-extrabold text-[#6B1D7B] shrink-0">${currentVal} / ${item.max}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div class="p-2 rounded-lg bg-rose-50/70 border border-rose-100 text-rose-900">${item.s1_3}</div>
+              <div class="p-2 rounded-lg bg-amber-50/70 border border-amber-100 text-amber-900">${item.s4_7}</div>
+              <div class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-100 text-emerald-900">${item.s8_10}</div>
+            </div>
+
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 pt-1">
+              ${buttons}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateLiveScoreCounter();
+    }
+
+    window.setCriterionScore = function(criterionId, val) {
+      state.draftScores[criterionId] = val;
+      renderRubricCriteria();
     };
 
-    window.handleProjectInputChange = function(raw) {
-      const pid = raw.trim().toUpperCase();
-      const dd = document.getElementById('rubric-project-dropdown');
-      dd.value = [...dd.options].some(o => o.value === pid) ? pid : '';
-      loadProjectIntoRubric(pid, false);
-    };
+    function updateLiveScoreCounter() {
+      const total = RUBRIC_ITEMS.reduce((sum, item) => sum + (Number(state.draftScores[item.id]) || 0), 0);
+      const el = document.getElementById('jd-live-score-value');
+      if (el) el.textContent = total;
+      return total;
+    }
 
-    window.loadProjectIntoRubric = function(pid, syncControls = true) {
+    window.selectProjectForRubric = function(projectId) {
+      const normalized = (projectId || '').trim().toUpperCase();
+      document.getElementById('rubric-project-input').value = normalized;
+      const dropdown = document.getElementById('rubric-project-dropdown');
+      dropdown.value = [...dropdown.options].some(o => o.value === normalized) ? normalized : '';
+
       const banner = document.getElementById('rubric-selected-banner');
-      if (!pid) {
+      if (!normalized) {
         banner.classList.add('hidden');
         return;
       }
 
-      const cleanId = pid.trim().toUpperCase();
-      if (syncControls) {
-        document.getElementById('rubric-project-input').value = cleanId;
-        const dd = document.getElementById('rubric-project-dropdown');
-        if ([...dd.options].some(o => o.value === cleanId)) dd.value = cleanId;
-      }
-
-      const proj = state.projects.find(p => p.projectId.toUpperCase() === cleanId);
-      banner.classList.remove('hidden');
-      document.getElementById('banner-proj-id').textContent = cleanId;
-      document.getElementById('banner-proj-title').textContent = proj ? proj.title : 'Manual Project Entry';
-      document.getElementById('banner-proj-leader').textContent = proj ? proj.leader : 'iiDEX 2027 Participant';
-      document.getElementById('banner-proj-cat').textContent = proj ? proj.category : 'General Innovation';
-
       const jury = getActiveJuryProfile();
-      const existing = state.evaluations.find(ev => ev.juryId === jury?.juryId && ev.projectId === cleanId);
+      const proj = state.projects.find(p => p.projectId.toUpperCase() === normalized);
+      const existingEval = jury ? state.evaluations.find(ev => ev.juryId === jury.juryId && ev.projectId.toUpperCase() === normalized) : null;
+
+      banner.classList.remove('hidden');
+      document.getElementById('banner-proj-id').textContent = normalized;
+      document.getElementById('banner-proj-title').textContent = proj ? proj.title : 'Manual Project Entry';
+      document.getElementById('banner-proj-leader').textContent = proj ? proj.leader : 'Participant';
+      document.getElementById('banner-proj-cat').textContent = proj ? proj.category : 'General';
+
       const statusEl = document.getElementById('banner-proj-status');
-
-      // Reset score buttons
-      state.draftScores = {};
-      RUBRIC_ITEMS.forEach(item => {
-        document.querySelectorAll(`.pill-${item.id}`).forEach(b => b.classList.remove('selected'));
-        const tag = document.getElementById(`score-tag-${item.id}`);
-        if (tag) {
-          tag.textContent = 'Score: - / 10';
-          tag.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700';
-        }
-      });
-
-      if (existing) {
-        statusEl.textContent = 'Submitted (Editable)';
+      if (existingEval) {
+        statusEl.textContent = 'Previously Submitted (Editable)';
         statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-        document.getElementById('rubric-remarks').value = existing.remarks || '';
-        Object.entries(existing.scores || {}).forEach(([k, v]) => selectRubricScore(k, v));
+        state.draftScores = { ...(existingEval.scores || {}) };
+        document.getElementById('rubric-remarks').value = existingEval.remarks || '';
       } else {
-        statusEl.textContent = 'Pending Evaluation';
-        statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-200 text-[#6B1D7B]';
+        statusEl.textContent = 'Ready for Evaluation';
+        statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        state.draftScores = {};
         document.getElementById('rubric-remarks').value = '';
-        refreshLiveNumericTotal();
       }
+      renderRubricCriteria();
     };
 
-    // Medal Classification Helper (Used STRICTLY inside Admin Dashboard)
-    function computeMedalTier(score) {
-      if (score >= 80) return 'Gold Medal';
-      if (score >= 70) return 'Silver Medal';
-      if (score >= 60) return 'Bronze Medal';
-      return 'Certificate of Participation';
-    }
+    window.handleProjectDropdownChange = function(val) {
+      selectProjectForRubric(val);
+    };
+
+    window.handleProjectInputChange = function(val) {
+      selectProjectForRubric(val);
+    };
 
     window.handleSubmitEvaluation = async function(e) {
       e.preventDefault();
@@ -2019,108 +1934,104 @@
 
       const projectId = document.getElementById('rubric-project-input').value.trim().toUpperCase();
       if (!projectId) {
-        showToast('Please select or enter a Project ID before submitting.', 'error');
+        showToast('Please select or enter a Project ID before submitting.', 'warning');
         return;
       }
 
-      const unscored = RUBRIC_ITEMS.filter(item => !state.draftScores[item.id]);
-      if (unscored.length > 0) {
-        showToast(`Please score all 10 rubric criteria (${unscored.length} remaining).`, 'error');
+      const missing = RUBRIC_ITEMS.filter(item => !state.draftScores[item.id]);
+      if (missing.length > 0) {
+        showToast(`Please score all 10 rubric criteria (${missing.length} remaining).`, 'warning');
         return;
       }
 
-      const totalScore = RUBRIC_ITEMS.reduce((sum, item) => sum + Number(state.draftScores[item.id]), 0);
+      const totalScore = updateLiveScoreCounter();
       const medal = computeMedalTier(totalScore);
-      const remarks = document.getElementById('rubric-remarks').value.trim();
       const proj = state.projects.find(p => p.projectId.toUpperCase() === projectId);
+      const evalKey = `${jury.juryId}_${projectId}`;
 
-      const evalDocId = `${jury.juryId}_${projectId}`;
       const record = {
-        evalId: evalDocId,
+        evalKey,
         juryId: jury.juryId,
         juryName: jury.name,
         juryMode: jury.mode,
         projectId,
-        projectTitle: proj ? proj.title : `Project ${projectId}`,
+        projectTitle: proj ? proj.title : projectId,
         scores: { ...state.draftScores },
         totalScore,
         medal,
-        remarks,
+        remarks: document.getElementById('rubric-remarks').value.trim(),
         submittedAt: new Date().toISOString()
       };
 
+      state.evaluations = mergeByKey(state.evaluations, [record], 'evalKey');
+      saveLocalBackup();
+
       try {
-        if (db && isCloudConnected && state.session?.role !== 'demo') {
-          await setDoc(doc(db, 'iidex_evaluations', evalDocId), record);
-        } else {
-          const idx = state.evaluations.findIndex(x => x.evalId === evalDocId);
-          if (idx >= 0) state.evaluations[idx] = record;
-          else state.evaluations.push(record);
-          if (state.session?.role !== 'demo') saveLocalBackup();
-          renderJuryWorkspace();
-        }
-
-        // Post-submission confirmation: STRICTLY numeric only if visible, NEVER medal tiers
-        if (state.settings.showScoreToJury) {
-          openModal(`
-            <div class="p-6 sm:p-8 text-center">
-              <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
-                <i class="fa-solid fa-check-double"></i>
-              </div>
-              <h3 class="text-xl font-extrabold text-slate-900">Evaluation Submitted</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">Project ID: <strong class="text-slate-800">${projectId}</strong></p>
-
-              <div class="mt-5 p-5 rounded-2xl bg-[#0B1F3A] text-white">
-                <span class="text-xs uppercase tracking-wider text-slate-300">Calculated Total Score</span>
-                <div class="text-4xl font-extrabold text-amber-400 my-1">${totalScore} <span class="text-lg text-slate-300">/ 100</span></div>
-              </div>
-
-              <button type="button" onclick="closeModal()" class="mt-6 w-full py-3 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm">
-                Continue
-              </button>
-            </div>
-          `);
-        } else {
-          openModal(`
-            <div class="p-6 sm:p-8 text-center">
-              <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
-                <i class="fa-solid fa-lock"></i>
-              </div>
-              <h3 class="text-xl font-extrabold text-slate-900">Confidential Scores Recorded</h3>
-              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                Thank you. Your evaluation for <strong>${projectId}</strong> has been securely recorded into the Admin master database. In accordance with judging governance, score display is currently set to <strong>Hidden</strong>.
-              </p>
-              <button type="button" onclick="closeModal()" class="mt-6 w-full py-3 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm">
-                Close
-              </button>
-            </div>
-          `);
+        if (db && isCloudConnected && !state.session.isDemo) {
+          await setDoc(doc(db, 'iidex_evaluations', evalKey), record);
         }
       } catch (err) {
-        console.error(err);
-        showToast('Failed to submit evaluation marks.', 'error');
+        console.warn('Evaluation saved locally; cloud write skipped:', err);
       }
+
+      renderJuryWorkspace();
+
+      // Strictly NO medal tier shown to jury — only numeric total if enabled by Admin
+      const scoreSummaryBlock = state.settings.showScoreToJury
+        ? `<div class="mt-4 p-4 rounded-2xl bg-[#0B1F3A] text-white">
+             <span class="text-xs uppercase tracking-wider text-slate-300 block">Calculated Total Score</span>
+             <span class="text-3xl font-extrabold text-amber-400">${totalScore}</span>
+             <span class="text-sm text-slate-300">/ 100 Marks</span>
+           </div>`
+        : `<div class="mt-4 p-4 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm">
+             <i class="fa-solid fa-lock text-[#6B1D7B] mr-1.5"></i> Scores have been confidentially recorded for Admin tabulation.
+           </div>`;
+
+      openModal(`
+        <div class="p-6 sm:p-8 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
+            <i class="fa-solid fa-check-double"></i>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900">Evaluation Submitted!</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">Project <strong>${projectId}</strong> has been recorded under Jury ID <strong>${jury.juryId}</strong>.</p>
+          ${scoreSummaryBlock}
+          <button type="button" onclick="closeModal()" class="mt-6 w-full py-3 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white font-bold text-sm transition">
+            Continue Judging
+          </button>
+        </div>
+      `);
     };
 
     // =========================================================================
-    // OFFICIAL LETTER OF APPOINTMENT GENERATOR
+    // OFFICIAL LETTER OF APPOINTMENT GENERATOR (UTeM OFFICIAL TEMPLATE)
     // =========================================================================
     window.openAppointmentLetter = function(customJury = null) {
       const jury = customJury || getActiveJuryProfile();
       if (!jury) return;
 
-      const dateFormatted = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const defaultDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const letterDate = (state.settings.letterDate || defaultDate).trim();
+      const dateParts = (state.settings.letterDates || '31 Mei 2027 | 10 Jun 2027').split('|');
+      const judgingEndDate = (dateParts[0] || '31 Mei 2027').trim();
+      const eventEndDate = (dateParts[1] || '10 Jun 2027').trim();
+
       const parts = (state.settings.letterSigner || '').split('|');
-      const signerName = (parts[0] || 'PROF. DR. ZULKIFLI BIN MOHD ROSLI').trim();
-      const signerTitle = (parts[1] || 'Admin & Judging Secretariat, iiDEX 2027').trim();
+      const signerName = (parts[0] || 'PROFESOR MADYA TS. DR. ROSTAM AFFENDI BIN HAMZAH').trim();
+      const signerRole = (parts[1] || 'Dekan').trim();
+      const signerFaculty = (parts[2] || 'Fakulti Teknologi dan Kejuruteraan Elektrik').trim();
+      const signerInst = (parts[3] || 'Universiti Teknikal Malaysia Melaka').trim();
+
+      const modePhrase = jury.mode === 'Online'
+        ? 'secara maya melalui pautan Aplikasi yang disediakan'
+        : 'secara bersemuka di lokasi pameran yang ditetapkan';
 
       const sigBlock = state.settings.signatureDataUrl
-        ? `<img src="${state.settings.signatureDataUrl}" alt="Authorized Signature" class="h-16 object-contain mb-1" />`
-        : `<div class="font-serif italic text-2xl text-[#0B1F3A] select-none my-2">Zulkifli M. Rosli</div>`;
+        ? `<img src="${state.settings.signatureDataUrl}" alt="Authorized Signature" class="h-16 object-contain my-1" />`
+        : `<div class="font-serif italic text-2xl text-[#0B1F3A] select-none my-2">Rostam Affendi</div>`;
 
       openModal(`
         <div class="bg-slate-100 p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between no-print">
-          <span class="text-xs sm:text-sm font-bold text-slate-800"><i class="fa-solid fa-file-signature text-[#6B1D7B] mr-1.5"></i> Official Letter of Appointment — iiDEX 2027</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800"><i class="fa-solid fa-file-signature text-[#6B1D7B] mr-1.5"></i> Official Letter of Appointment — iiDEX 2027 (UTeM)</span>
           <div class="flex items-center gap-2">
             <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#163A6B] text-white text-xs font-bold flex items-center gap-1.5 shadow">
               <i class="fa-solid fa-print"></i>
@@ -2132,79 +2043,104 @@
           </div>
         </div>
 
-        <div id="printable-letter-sheet" class="p-6 sm:p-10 bg-white text-slate-900 text-xs sm:text-sm leading-relaxed space-y-4">
-          <div class="border-b-2 border-[#6B1D7B] pb-4 flex items-center justify-between gap-4">
-            <div>
-              <h2 class="font-serif text-lg sm:text-xl font-bold text-[#6B1D7B]">INTERNATIONAL INNOVATION &amp; DESIGN EXPO 2027 (iiDEX 2027)</h2>
-              <p class="text-xs font-bold text-slate-700">ORGANIZING &amp; JUDGING SECRETARIAT</p>
-              <p class="text-[11px] text-slate-500">Hang Tuah Jaya, 76100 Durian Tunggal, Melaka, Malaysia</p>
+        <div id="printable-letter-sheet" class="p-6 sm:p-10 bg-white text-slate-900 text-xs sm:text-[13px] leading-relaxed space-y-3.5 font-sans">
+          <!-- OFFICIAL UTeM LETTERHEAD -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-3 border-b-2 border-[#0B1F3A]">
+            <div class="flex items-center gap-3">
+              <!-- UTeM Crest Emblem -->
+              <div class="w-14 h-14 rounded-xl bg-[#0B1F3A] text-amber-400 flex flex-col items-center justify-center border-2 border-amber-500 shrink-0 shadow-sm">
+                <span class="text-[11px] font-black tracking-tighter leading-none">UTeM</span>
+                <span class="text-[7px] uppercase tracking-widest text-white mt-0.5">MELAKA</span>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-700 tracking-wide" dir="rtl">اونيورسيتي تيكنيكل مليسيا ملاك</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-[#0B1F3A] tracking-tight leading-tight">UNIVERSITI TEKNIKAL MALAYSIA MELAKA</h2>
+                <p class="text-[11px] font-bold text-[#0B1F3A] mt-0.5 uppercase">FAKULTI TEKNOLOGI DAN KEJURUTERAAN ELEKTRIK</p>
+              </div>
             </div>
-            <svg viewBox="0 0 380 265" class="h-16 w-auto shrink-0" xmlns="http://www.w3.org/2000/svg">
-              <polygon points="88,22 103,19 103,36 88,39" fill="#5BC8E8"/>
-              <polygon points="106,18 168,6 168,23 106,35" fill="#B91C5C"/>
-              <polygon points="62,67 78,64 78,81 62,84" fill="#5BC8E8"/>
-              <polygon points="81,63 168,46 168,63 81,80" fill="#B91C5C"/>
-              <polygon points="103,101 118,98 118,115 103,118" fill="#5BC8E8"/>
-              <polygon points="121,97 168,88 168,105 121,114" fill="#B91C5C"/>
-              <polygon points="68,150 84,147 84,164 68,167" fill="#5BC8E8"/>
-              <polygon points="87,146 168,130 168,147 87,163" fill="#B91C5C"/>
-              <polygon points="168,6 258,-2 258,152 168,168" fill="#6B1D7B"/>
-              <polygon points="200,32 210,30 210,136 200,138" fill="#FACC15"/>
-              <polygon points="210,30 232,27 232,133 210,136" fill="#FFFFFF"/>
-              <polygon points="258,-2 271,-4 271,150 258,152" fill="#FACC15"/>
-              <rect x="30" y="182" width="335" height="3.5" rx="1.5" fill="#6B1D7B"/>
-              <circle cx="15" cy="183" r="6.5" fill="#6B1D7B"/>
-              <polygon points="8,195 21,195 18,225 5,225" fill="#6B1D7B"/>
-              <polygon points="31,185 56,185 46,256 21,256" fill="#6B1D7B"/>
-              <text x="64" y="224" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="2">DEX 2027</text>
-              <text x="58" y="239" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">NTERNATIONAL INNOVATION</text>
-              <text x="126" y="252" fill="#6B1D7B" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="11.2" letter-spacing="2.1">&amp; DESIGN EXPO 2027</text>
-              <rect x="18" y="256" width="347" height="3.5" rx="1.5" fill="#6B1D7B"/>
-            </svg>
+            <div class="text-[10px] sm:text-right text-slate-600 leading-snug shrink-0">
+              <p class="font-semibold text-slate-800">Universiti Teknikal Malaysia Melaka</p>
+              <p>Hang Tuah Jaya, 76100</p>
+              <p>Durian Tunggal, Melaka, Malaysia.</p>
+              <p>Tel.: +606 229 2000 / 2118</p>
+              <p>Faks: +606 229 2439 / 2418</p>
+              <p class="text-[#0B1F3A] font-semibold">www.utem.edu.my</p>
+            </div>
           </div>
 
-          <div class="flex justify-between text-xs pt-1">
-            <div><strong>Our Ref:</strong> ${state.settings.letterRef}</div>
-            <div><strong>Date:</strong> ${dateFormatted}</div>
+          <!-- REFERENCE & DATE BLOCK -->
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs pt-1">
+            <div>
+              <p><span class="text-slate-600">Rujukan Kami (Our Ref):</span> <strong class="text-slate-900">${state.settings.letterRef}</strong></p>
+              <p><span class="text-slate-600">Rujukan Tuan (Your Ref):</span> <strong class="font-mono text-slate-900">${jury.juryId}</strong></p>
+            </div>
+            <div class="sm:text-right">
+              <p><span class="text-slate-600">Tarikh (Date):</span> <strong class="text-slate-900">${letterDate}</strong></p>
+            </div>
           </div>
 
+          <!-- RECIPIENT ADDRESS BLOCK -->
           <div class="pt-2">
-            <p class="font-bold text-slate-900 uppercase">${jury.name}</p>
-            <p>${jury.department}</p>
-            ${jury.faculty && jury.faculty !== '-' ? `<p>${jury.faculty}</p>` : ''}
-            <p>${jury.institution}</p>
-            <p class="mt-1 font-mono text-xs text-slate-600">Official Jury ID: <strong>${jury.juryId}</strong> (${jury.mode === 'F2F' ? 'Face-to-Face' : 'Online'})</p>
+            <p class="font-extrabold text-slate-900 uppercase">${jury.name}</p>
+            ${jury.faculty && jury.faculty !== '-' ? `<p class="text-slate-800">${jury.faculty}</p>` : ''}
+            ${jury.department ? `<p class="text-slate-800">${jury.department}</p>` : ''}
+            <p class="text-slate-800">${jury.institution}</p>
           </div>
 
-          <p class="pt-2">Dear Prof. / Assoc. Prof. / Dr. / Ts. / Sir / Madam,</p>
+          <!-- SALUTATION -->
+          <div class="pt-1 space-y-1">
+            <p>Assalamualaikum wr. Wb &amp; Salam Sejahtera,</p>
+            <p>Prof./Prof. Madya/Ir./Ts./Dr./Tuan/Puan,</p>
+          </div>
 
-          <h3 class="font-bold text-sm sm:text-base text-[#6B1D7B] underline uppercase">
-            APPOINTMENT AND APPRECIATION AS EVALUATION PANEL MEMBER FOR iiDEX 2027
+          <!-- SUBJECT HEADING -->
+          <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 uppercase leading-snug pt-1">
+            PELANTIKAN SEBAGAI JURI PERTANDINGAN INTERNATIONAL INNOVATION AND DESIGN EXPO 2027 (iiDEX 2027)
           </h3>
 
+          <!-- BODY PARAGRAPHS -->
+          <p>Dengan hormatnya, saya merujuk kepada perkara di atas.</p>
+
           <p class="text-justify">
-            With warm regards, the above matter is respectfully referred.
+            2. &nbsp;&nbsp;&nbsp;Sukacita dimaklumkan bahawa Fakulti Teknologi dan Kejuruteraan Elektrik (FTKE) bersama Fakulti Teknologi dan Kejuruteraan Elektronik dan Komputer (FTKEK), Universiti Teknikal Malaysia Melaka (UTeM) menganjurkan pertandingan <strong>"INTERNATIONAL INNOVATION AND DESIGN EXPO 2027 (iiDEX 2027)"</strong> yang berlangsung sehingga <strong>${eventEndDate}</strong>.
           </p>
 
           <p class="text-justify">
-            2. The Main Organizing Committee of the <strong>International Innovation &amp; Design Expo 2027 (iiDEX 2027)</strong> is pleased to formally confirm your appointment and express our highest appreciation for your service as an <strong>Official Evaluation Panel Member</strong> in the domain of <em>${jury.expertise}</em> via <strong>${jury.mode === 'F2F' ? 'Face-to-Face (On-Site)' : 'Online (Virtual)'}</strong> mode.
+            3. &nbsp;&nbsp;&nbsp;Sehubungan dengan itu, sukacita dimaklumkan bahawa Prof./Prof. Madya/Ir./Ts./Dr./Tuan/Puan telah dilantik sebagai juri pertandingan <strong>iiDEX 2027</strong> (ID Juri: <strong>${jury.juryId}</strong>) sehingga <strong>${judgingEndDate}</strong> ${modePhrase}.
           </p>
 
           <p class="text-justify">
-            3. The committee hereby certifies that you have fulfilled and completed all assigned innovation evaluations with distinction, objectivity, and academic integrity.
+            4. &nbsp;&nbsp;&nbsp;Tahniah diucapkan atas perlantikan ini dan semoga penglibatan Prof./Prof. Madya/Ir./Ts./Dr./Tuan/Puan dapat melancarkan perjalanan pertandingan ini. Kerjasama dan perhatian berhubung perkara ini amat dihargai dan didahului dengan ribuan terima kasih.
           </p>
 
-          <p>Thank you for your invaluable contribution towards the success of iiDEX 2027.</p>
+          <p>Sekian, terima kasih.</p>
 
-          <div class="pt-2">
-            <p class="font-bold text-xs uppercase tracking-wide">"INNOVATING FOR A SUSTAINABLE FUTURE"</p>
+          <!-- OFFICIAL MOTTOES -->
+          <div class="pt-1 space-y-0.5 font-extrabold text-xs text-slate-900 uppercase tracking-tight">
+            <p>"MALAYSIA MADANI"</p>
+            <p>"BERKHIDMAT UNTUK NEGARA"</p>
+            <p>"KOMPETENSI TERAS KEGEMILANGAN"</p>
+            <p>"KEBERSAMAAN MENDEPANI PERUBAHAN"</p>
           </div>
 
-          <div class="pt-4">
-            <p>Yours sincerely,</p>
-            <div class="mt-2">${sigBlock}</div>
-            <p class="font-bold text-slate-900 uppercase">${signerName}</p>
-            <p class="text-xs text-slate-600">${signerTitle}</p>
+          <!-- SIGNATORY BLOCK -->
+          <div class="pt-2">
+            <p>Saya yang menjalankan amanah,</p>
+            <div class="my-1">${sigBlock}</div>
+            <p class="font-extrabold text-slate-900 uppercase">${signerName}</p>
+            <p class="text-xs text-slate-800">${signerRole}</p>
+            <p class="text-xs text-slate-800">${signerFaculty}</p>
+            <p class="text-xs text-slate-800">${signerInst}</p>
+          </div>
+
+          <!-- OFFICIAL UTeM ACCREDITATION FOOTER -->
+          <div class="pt-4 mt-4 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-600">
+            <span class="font-extrabold tracking-wider text-[#0B1F3A]">SEBUAH UNIVERSITI TEKNIKAL AWAM</span>
+            <div class="flex flex-wrap items-center gap-3 font-bold">
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300">QS WORLD UNIVERSITY RANKINGS</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300">THE World University Rankings</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300">CERTIFIED TO ISO 9001:2015 (CERT NO: QMS 04087)</span>
+            </div>
           </div>
         </div>
       `);
@@ -2718,8 +2654,12 @@
       if (keyInput && state.settings.masterKey) keyInput.value = state.settings.masterKey;
 
       const refInput = document.getElementById('settings-letter-ref');
+      const dateInput = document.getElementById('settings-letter-date');
+      const datesInput = document.getElementById('settings-letter-dates');
       const sigInput = document.getElementById('settings-letter-signer');
       if (refInput && state.settings.letterRef) refInput.value = state.settings.letterRef;
+      if (dateInput && state.settings.letterDate) dateInput.value = state.settings.letterDate;
+      if (datesInput && state.settings.letterDates) datesInput.value = state.settings.letterDates;
       if (sigInput && state.settings.letterSigner) sigInput.value = state.settings.letterSigner;
 
       const sigImg = document.getElementById('settings-sig-preview');
@@ -2764,6 +2704,8 @@
       state.settings.teamsSheetUrl = document.getElementById('settings-teams-url').value.trim() || 'https://teams.microsoft.com';
       state.settings.masterKey = document.getElementById('settings-master-key').value.trim() || 'IIDEX2027-MASTER';
       state.settings.letterRef = document.getElementById('settings-letter-ref').value.trim();
+      state.settings.letterDate = document.getElementById('settings-letter-date').value.trim();
+      state.settings.letterDates = document.getElementById('settings-letter-dates').value.trim();
       state.settings.letterSigner = document.getElementById('settings-letter-signer').value.trim();
 
       syncSettingsForm();
@@ -2781,13 +2723,13 @@
 
     window.previewAppointmentTemplate = function() {
       const sampleJury = state.juries[0] || {
-        juryId: 'JF1',
-        name: 'PROF. DR. SAMPLE EVALUATION PANEL',
-        department: 'Department of Innovation Engineering',
-        faculty: 'FTKM - Faculty of Mechanical Technology and Engineering',
+        juryId: 'JO1',
+        name: 'NORAZLINA BINTI ABD RAZAK',
+        department: '',
+        faculty: 'Fakulti Teknologi dan Kejuruteraan Elektrik (FTKE)',
         institution: 'Universiti Teknikal Malaysia Melaka (UTeM)',
-        expertise: 'Industrial Automation & Robotics',
-        mode: 'F2F'
+        expertise: 'Electrical Engineering',
+        mode: 'Online'
       };
       openAppointmentLetter(sampleJury);
     };
