@@ -140,7 +140,7 @@
           </h1>
 
           <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
-            Centralized real-time scoring platform for Face-to-Face (F2F) and Online innovation panels, multi-jury score averaging, and automated Official Appointment Letter generation.
+            Welcome to the official evaluation platform for the International Innovation & Design Expo 2027 (iiDEX 2027). Register as an appointed Jury Panel Member or sign in to the Admin console.
           </p>
 
           <div class="grid grid-cols-2 gap-3 pt-1">
@@ -157,16 +157,16 @@
           <!-- Dummy Sandbox Demo Accounts (No Real Jury Names Exposed) -->
           <div class="pt-3 border-t border-white/15 space-y-2.5">
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-purple-200 flex items-center gap-1.5">
-              <i class="fa-solid fa-flask"></i> Quick Sandbox Preview (Dummy Accounts)
+              <i class="fa-solid fa-flask"></i> Quick Demo Preview (Dummy Accounts)
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" onclick="loginAsDummyDemo('F2F')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-left transition">
                 <div class="text-xs font-extrabold text-white">Demo Jury F2F</div>
-                <div class="text-[10px] text-amber-300 font-semibold">ID: JF-DEMO • Sandbox Mode</div>
+                <div class="text-[10px] text-amber-300 font-semibold">ID: JF-DEMO • Demo Mode</div>
               </button>
               <button type="button" onclick="loginAsDummyDemo('Online')" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-left transition">
                 <div class="text-xs font-extrabold text-white">Demo Jury Online</div>
-                <div class="text-[10px] text-sky-300 font-semibold">ID: JO-DEMO • Sandbox Mode</div>
+                <div class="text-[10px] text-sky-300 font-semibold">ID: JO-DEMO • Demo Mode</div>
               </button>
             </div>
           </div>
@@ -401,7 +401,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span id="jury-badge-id" class="px-2.5 py-0.5 rounded-lg bg-[#6B1D7B] text-white text-xs font-black tracking-wider">JF1</span>
           <span id="jury-badge-mode" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">F2F Panel</span>
-          <span id="jury-sandbox-pill" class="hidden px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs font-extrabold">Sandbox Demo Mode</span>
+          <span id="jury-sandbox-pill" class="hidden px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs font-extrabold">Demo Mode</span>
         </div>
         <h2 id="jury-profile-name" class="text-lg sm:text-xl font-black text-slate-900">Jury Name</h2>
         <p id="jury-profile-meta" class="text-xs text-slate-500 font-medium">Faculty • Institution</p>
@@ -1622,12 +1622,12 @@
       state.currentUser = {
         role: "jury",
         juryId: dummyId,
-        name: isF2F ? "Demo Jury F2F (Sandbox)" : "Demo Jury Online (Sandbox)",
+        name: isF2F ? "Demo Jury F2F" : "Demo Jury Online",
         email: isF2F ? "demo.f2f@iidex2027.example" : "demo.online@iidex2027.example",
         mode,
         isDemo: true
       };
-      showToast(`Entered Sandbox Demo Mode as ${state.currentUser.name}.`, "info");
+      showToast(`Entered Demo Mode as ${state.currentUser.name}.`, "info");
       showScreen("jury");
       renderJuryWorkspace();
     };
@@ -1722,7 +1722,7 @@
           juryId: state.currentUser.juryId,
           name: state.currentUser.name,
           email: state.currentUser.email,
-          institution: "Universiti Teknikal Malaysia Melaka (Demo Sandbox)",
+          institution: "Universiti Teknikal Malaysia Melaka (Demo)",
           faculty: "Fakulti Teknologi dan Kejuruteraan Elektrik (FTKE)",
           mode: state.currentUser.mode || "F2F",
           registeredAt: "0001"
