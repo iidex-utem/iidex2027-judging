@@ -140,7 +140,7 @@
           </h1>
 
           <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
-            Welcome to the official evaluation platform for the International Innovation & Design Expo 2027 (iiDEX 2027). Register as an appointed Jury Panel Member or sign in to the Admin console.
+            Centralized real-time scoring platform for Face-to-Face (F2F) and Online innovation panels, multi-jury score averaging, and automated Official Appointment Letter generation.
           </p>
 
           <div class="grid grid-cols-2 gap-3 pt-1">
@@ -920,7 +920,7 @@
     }
 
     const STORAGE_KEY = "iidex_2027_state_v4";
-
+    const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby_yCvFtizycQG1HA0V7PPLZaQaXYOMs-FMmspTnQyas3RmruJMxyiK-zVoOpm7_39y/exec";
     const RUBRIC_CRITERIA = [
       {
         id: "novelty",
@@ -1494,6 +1494,29 @@
         }
       }
 
+      // Send automated confirmation email via Google Apps Script Web App
+      let emailSentNotice = "";
+      try {
+        await fetch(EMAIL_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            juryId,
+            name,
+            email,
+            password,
+            mode: mode === "F2F" ? "Face-to-Face (F2F)" : "Online Evaluation",
+            institution,
+            faculty,
+            expertise
+          })
+        });
+        emailSentNotice = `A confirmation email has been sent to ${email}. `;
+      } catch (mailErr) {
+        console.warn("Automated email webhook error:", mailErr);
+      }
+
       event.target.reset();
       selectEvaluationMode("F2F");
       const mailSubject = encodeURIComponent(`iiDEX 2027 Jury Registration Confirmation — ${juryId}`);
@@ -1501,8 +1524,7 @@
         `Dear ${name},\n\nThank you for registering as a Jury Panel Member for iiDEX 2027.\n\nJury ID: ${juryId}\nPassword: ${password}\nEvaluation Mode: ${mode === "F2F" ? "Face-to-Face (F2F)" : "Online Evaluation"}\n\nPlease confirm your email on the portal and sign in to access your evaluation dashboard.\n\nBest regards,\niiDEX 2027 Secretariat`
       );
 
-      showToast(`Registration submitted for ${juryId}. Please confirm your email before signing in.`, "info");
-
+      showToast(`Registration submitted for ${juryId}. ${emailSentNotice}Please confirm your email before signing in.`, "success");
       openModal(`
         <div class="p-6 sm:p-8 flex flex-col justify-center h-full max-w-md mx-auto text-center space-y-5">
           <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-3xl">
@@ -1511,7 +1533,7 @@
           <div>
             <h3 class="text-xl font-black text-slate-900">Email Confirmation Required</h3>
             <p class="text-xs text-slate-500 mt-1">
-              Your profile has been created for <strong>${email}</strong>. Please save your credentials and confirm your email before signing in to the Jury Dashboard.
+              A confirmation email has been triggered for <strong>${email}</strong>. Please confirm your email below before signing in to your Jury Dashboard.
             </p>
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-left">
