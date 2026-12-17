@@ -1390,6 +1390,24 @@
       }
     };
 
+    window.selectEvaluationMode = function(mode) {
+      const modeInput = document.getElementById("reg-jury-mode");
+      const btnF2F = document.getElementById("btn-mode-f2f");
+      const btnOnline = document.getElementById("btn-mode-online");
+      if (modeInput) modeInput.value = mode;
+      const isF2F = mode === "F2F";
+      if (btnF2F) {
+        btnF2F.className = isF2F
+          ? "flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-900 bg-white text-left transition"
+          : "flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition";
+      }
+      if (btnOnline) {
+        btnOnline.className = !isF2F
+          ? "flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-900 bg-white text-left transition"
+          : "flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition";
+      }
+    };
+
     function generateUniquePassword(prefix) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "";
@@ -1398,6 +1416,26 @@
       }
       return `${prefix}-${code}`;
     }
+
+    window.confirmJuryEmailAccount = async function(juryId) {
+      const jury = state.juries.find((j) => j.juryId === juryId);
+      if (!jury) return;
+      jury.emailConfirmed = true;
+      jury.confirmedAt = new Date().toISOString();
+      saveLocalBackup();
+      if (db) {
+        try {
+          await setDoc(doc(db, "iidex_juries", juryId), jury);
+        } catch (err) {
+          console.warn("Saved email confirmation locally; cloud sync pending:", err);
+        }
+      }
+      closeModal();
+      switchJurySubTab("signin");
+      const idInput = document.getElementById("jury-login-identifier");
+      if (idInput) idInput.value = jury.juryId;
+      showToast(`Email confirmed for ${jury.juryId}! You may now sign in to your Jury Dashboard.`, "success");
+    };
 
     window.handleJuryRegistration = async function(event) {
       event.preventDefault();
@@ -1441,6 +1479,7 @@
         phone,
         mode,
         password,
+        emailConfirmed: false,
         registeredAt: new Date().toISOString()
       };
 
@@ -1455,19 +1494,25 @@
         }
       }
 
-      state.currentUser = { role: "jury", juryId, name, email, isDemo: false };
-      showToast(`Registration successful! Your assigned Jury ID is ${juryId}.`, "success");
-      showScreen("jury");
-      renderJuryWorkspace();
+      event.target.reset();
+      selectEvaluationMode("F2F");
+      const mailSubject = encodeURIComponent(`iiDEX 2027 Jury Registration Confirmation — ${juryId}`);
+      const mailBody = encodeURIComponent(
+        `Dear ${name},\n\nThank you for registering as a Jury Panel Member for iiDEX 2027.\n\nJury ID: ${juryId}\nPassword: ${password}\nEvaluation Mode: ${mode === "F2F" ? "Face-to-Face (F2F)" : "Online Evaluation"}\n\nPlease confirm your email on the portal and sign in to access your evaluation dashboard.\n\nBest regards,\niiDEX 2027 Secretariat`
+      );
+
+      showToast(`Registration submitted for ${juryId}. Please confirm your email before signing in.`, "info");
 
       openModal(`
         <div class="p-6 sm:p-8 flex flex-col justify-center h-full max-w-md mx-auto text-center space-y-5">
-          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl">
-            <i class="fa-solid fa-circle-check"></i>
+          <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-3xl">
+            <i class="fa-solid fa-envelope-circle-check"></i>
           </div>
           <div>
-            <h3 class="text-xl font-black text-slate-900">Registration Complete!</h3>
-            <p class="text-xs text-slate-500 mt-1">Please save your auto-generated login credentials for future access.</p>
+            <h3 class="text-xl font-black text-slate-900">Email Confirmation Required</h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Your profile has been created for <strong>${email}</strong>. Please save your credentials and confirm your email before signing in to the Jury Dashboard.
+            </p>
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-left">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -1483,9 +1528,14 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${mode === "F2F" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800"}">${mode === "F2F" ? "Face-to-Face (F2F)" : "Online Evaluation"}</span>
             </div>
           </div>
-          <button type="button" onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#6B1D7B] hover:bg-[#551562] text-white text-sm font-extrabold shadow-md">
-            Continue to Jury Dashboard
-          </button>
+          <div class="space-y-2">
+            <button type="button" onclick="confirmJuryEmailAccount('${juryId}')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-double"></i> Confirm Email &amp; Activate Account
+            </button>
+            <a href="mailto:${email}?subject=${mailSubject}&body=${mailBody}" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 border border-slate-200">
+              <i class="fa-solid fa-paper-plane"></i> Open Email Draft to Send Credentials
+            </a>
+          </div>
         </div>
       `);
     };
@@ -1503,6 +1553,28 @@
 
       if (!found) {
         showToast("Invalid Jury ID/Email or password. Please verify your credentials.", "error");
+        return;
+      }
+
+      if (found.emailConfirmed === false) {
+        showToast("Please confirm your email address first before signing in to the Jury Dashboard.", "error");
+        openModal(`
+          <div class="p-6 sm:p-8 flex flex-col justify-center h-full max-w-md mx-auto text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl">
+              <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900">Email Not Confirmed Yet</h3>
+            <p class="text-xs text-slate-600">
+              Please confirm your registered email (<strong>${found.email}</strong>) for Jury ID <strong>${found.juryId}</strong> to unlock your dashboard login.
+            </p>
+            <button type="button" onclick="confirmJuryEmailAccount('${found.juryId}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+              Confirm Email &amp; Activate Account
+            </button>
+            <button type="button" onclick="closeModal()" class="w-full py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">
+              Close
+            </button>
+          </div>
+        `);
         return;
       }
 
@@ -2529,9 +2601,12 @@
                 }">${j.mode}</span>
               </td>
               <td class="py-3 px-4 font-mono text-[11px] font-bold text-slate-700">${refNo}</td>
-              <td class="py-3 px-4 text-right">
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
                 <button type="button" onclick="adminPreviewJuryLetter('${j.juryId}')" class="px-3 py-1 rounded-lg bg-[#0B1F3A] hover:bg-slate-900 text-white text-[11px] font-bold">
                   <i class="fa-solid fa-file-lines mr-1"></i> View Letter
+                </button>
+                <button type="button" onclick="confirmDeleteJury('${j.juryId}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                  <i class="fa-solid fa-trash-can mr-1"></i> Delete
                 </button>
               </td>
             </tr>
@@ -2539,6 +2614,54 @@
         })
         .join("");
     }
+
+    window.confirmDeleteJury = function(juryId) {
+      const jury = state.juries.find((j) => j.juryId === juryId);
+      if (!jury) return;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center gap-3 text-rose-600">
+            <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+            <h3 class="text-base font-black text-slate-900">Delete Jury ${jury.juryId}?</h3>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            This will permanently remove <strong>${jury.name} (${jury.juryId})</strong> from the Registered Juries Directory and unassign them from any mapped projects. This action cannot be undone.
+          </p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
+            <button type="button" onclick="executeDeleteJury('${jury.juryId}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Yes, Delete Jury</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.executeDeleteJury = async function(juryId) {
+      closeModal();
+      state.juries = state.juries.filter((j) => j.juryId !== juryId);
+
+      // Unassign this jury from any mapped projects
+      const updatedProjects = [];
+      state.projects.forEach((proj) => {
+        if (Array.isArray(proj.assignedJuries) && proj.assignedJuries.includes(juryId)) {
+          proj.assignedJuries = proj.assignedJuries.filter((id) => id !== juryId);
+          updatedProjects.push(proj);
+        }
+      });
+
+      saveLocalBackup();
+      if (db) {
+        try {
+          await deleteDoc(doc(db, "iidex_juries", juryId));
+          for (const proj of updatedProjects) {
+            await setDoc(doc(db, "iidex_projects", proj.projectId), proj);
+          }
+        } catch (err) {
+          console.warn("Cloud delete jury notice:", err);
+        }
+      }
+      renderAdminWorkspace();
+      showToast(`Jury ${juryId} deleted successfully.`, "info");
+    };
 
     // =====================================================================
     // SETTINGS & APPOINTMENT LETTER (.DOCX WORD, PDF, IMAGE & BUILT-IN)
@@ -3296,17 +3419,24 @@
     window.openAppointmentLetter = async function() {
       const jury = getActiveJuryProfile();
       if (!jury) return;
-      openModal(buildAppointmentLetterModalHTML(jury, false));
-      if (state.settings.letterTemplateType === "docx") {
-        await renderDocxIntoPreview(jury);
-      } else {
-        requestAnimationFrame(syncLetterSheetScale);
-      }
-    };
 
-    window.adminPreviewJuryLetter = async function(juryId) {
-      const jury = state.juries.find((j) => j.juryId === juryId);
-      if (!jury) return;
+      const assignedProjects = state.currentUser?.isDemo
+        ? state.projects.filter((p) => p.mode === jury.mode)
+        : state.projects.filter((p) => Array.isArray(p.assignedJuries) && p.assignedJuries.includes(jury.juryId));
+
+      const completedCount = assignedProjects.filter((proj) =>
+        state.evaluations.some((ev) => ev.projectId === proj.projectId && ev.juryId === jury.juryId)
+      ).length;
+
+      if (assignedProjects.length === 0 || completedCount < assignedProjects.length) {
+        const msg =
+          assignedProjects.length === 0
+            ? "No assigned participants have been mapped to your Jury ID yet. Your appointment letter will be available once evaluations are completed."
+            : `You have completed ${completedCount} of ${assignedProjects.length} assigned evaluations. Please complete all remaining evaluations before generating your appointment letter.`;
+        showToast(msg, "error");
+        return;
+      }
+
       openModal(buildAppointmentLetterModalHTML(jury, false));
       if (state.settings.letterTemplateType === "docx") {
         await renderDocxIntoPreview(jury);
