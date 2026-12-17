@@ -212,49 +212,123 @@
           </form>
 
           <!-- Jury Registration Form -->
-          <form id="form-jury-register" onsubmit="handleJuryRegistration(event)" class="hidden space-y-3.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (with Title)</label>
-                <input type="text" id="reg-jury-name" required placeholder="e.g., Ts. Dr. Ahmad Zaki Bin Ibrahim" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Official Email Address</label>
-                <input type="email" id="reg-jury-email" required placeholder="name@institution.edu.my" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
+          <form id="form-jury-register" onsubmit="handleJuryRegistration(event)" class="hidden space-y-4">
+            <div>
+              <h3 class="text-lg font-black text-slate-900">Jury Panel Registration</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Complete your profile below. The system will automatically generate your sequential Jury ID (<span class="font-mono font-bold text-slate-700">JFx</span> / <span class="font-mono font-bold text-slate-700">JOx</span>) and unique password.
+              </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">University / Organization</label>
-                <input type="text" id="reg-jury-institution" required placeholder="e.g., Universiti Teknikal Malaysia Melaka" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Faculty / Department</label>
-                <input type="text" id="reg-jury-faculty" required placeholder="e.g., Fakulti Teknologi dan Kejuruteraan Elektrik" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Full Name (with Title) <span class="text-rose-500">*</span></label>
+              <input type="text" id="reg-jury-name" required placeholder="e.g., Assoc. Prof. Dr. Ahmad bin Ismail" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]" />
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number</label>
-                <input type="text" id="reg-jury-phone" required placeholder="012-3456789" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Judging Mode</label>
-                <select id="reg-jury-mode" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
-                  <option value="F2F">Face-to-Face (F2F)</option>
-                  <option value="Online">Online / Virtual</option>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="reg-jury-utem-staff" onchange="handleUtemStaffToggle()" class="w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B]" />
+                <span class="text-xs font-bold text-slate-800">I am a Staff Member of Universiti Teknikal Malaysia Melaka (UTeM)</span>
+              </label>
+              <div id="utem-faculty-wrapper" class="hidden pt-1">
+                <label class="block text-xs font-bold text-slate-800 mb-1">Select UTeM Faculty <span class="text-rose-500">*</span></label>
+                <select id="reg-jury-utem-faculty" onchange="handleUtemFacultyChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]">
+                  <option value="">-- Choose UTeM Faculty --</option>
+                  <option value="Fakulti Teknologi dan Kejuruteraan Elektrik (FTKE)">Fakulti Teknologi dan Kejuruteraan Elektrik (FTKE)</option>
+                  <option value="Fakulti Teknologi dan Kejuruteraan Elektronik dan Komputer (FTKEK)">Fakulti Teknologi dan Kejuruteraan Elektronik dan Komputer (FTKEK)</option>
+                  <option value="Fakulti Teknologi dan Kejuruteraan Mekanikal (FTKM)">Fakulti Teknologi dan Kejuruteraan Mekanikal (FTKM)</option>
+                  <option value="Fakulti Teknologi dan Kejuruteraan Industri dan Pembuatan (FTKIP)">Fakulti Teknologi dan Kejuruteraan Industri dan Pembuatan (FTKIP)</option>
+                  <option value="Fakulti Teknologi Maklumat dan Komunikasi (FTMK)">Fakulti Teknologi Maklumat dan Komunikasi (FTMK)</option>
+                  <option value="Fakulti Pengurusan Teknologi dan Teknousahawanan (FPTT)">Fakulti Pengurusan Teknologi dan Teknousahawanan (FPTT)</option>
+                  <option value="Fakulti Kecerdasan Buatan dan Keselamatan Siber (FAIX)">Fakulti Kecerdasan Buatan dan Keselamatan Siber (FAIX)</option>
+                  <option value="Institut Pengurusan Teknologi dan Keusahawanan (IPTK)">Institut Pengurusan Teknologi dan Keusahawanan (IPTK)</option>
+                  <option value="Pusat Pembelajaran Bahasa (CeLL)">Pusat Pembelajaran Bahasa (CeLL)</option>
                 </select>
               </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Create Password</label>
-                <input type="password" id="reg-jury-password" required minlength="4" placeholder="Min. 4 characters" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                <label class="block text-xs font-bold text-slate-800 mb-1">Institution / Organization <span class="text-rose-500">*</span></label>
+                <input type="text" id="reg-jury-institution" required placeholder="e.g., Universiti Teknikal Malaysia Melaka" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Department / Unit <span class="text-rose-500">*</span></label>
+                <input type="text" id="reg-jury-faculty" required placeholder="e.g., Department of Intelligent Computing" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]" />
               </div>
             </div>
 
-            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md transition">
-              Complete Jury Registration &amp; Generate Jury ID
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Area of Expertise <span class="text-rose-500">*</span> <span class="text-[11px] font-normal text-slate-500">(Select one or more)</span></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl border border-slate-300 bg-slate-50/70">
+                <label class="flex items-start gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input type="checkbox" class="reg-jury-expertise-cb mt-0.5 w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B]" value="Category 1: Green Technology" />
+                  <span>Category 1: Green Technology</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input type="checkbox" class="reg-jury-expertise-cb mt-0.5 w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B]" value="Category 2: Internet of Things (IoT)" />
+                  <span>Category 2: Internet of Things (IoT)</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input type="checkbox" class="reg-jury-expertise-cb mt-0.5 w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B]" value="Category 3: Artificial Intelligence (AI)" />
+                  <span>Category 3: Artificial Intelligence (AI)</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input type="checkbox" class="reg-jury-expertise-cb mt-0.5 w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B]" value="Category 4: Social Innovation" />
+                  <span>Category 4: Social Innovation</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input type="checkbox" class="reg-jury-expertise-cb mt-0.5 w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B]" value="Category 5: Applied Engineering Technology" />
+                  <span>Category 5: Applied Engineering Technology</span>
+                </label>
+                <label class="flex items-start gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input type="checkbox" id="reg-jury-expertise-other-cb" onchange="handleJuryExpertiseChange()" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B]" value="Others" />
+                  <span>Others (Please specify)</span>
+                </label>
+              </div>
+              <div id="reg-jury-expertise-other-wrapper" class="hidden mt-2">
+                <input type="text" id="reg-jury-expertise-other" placeholder="Please specify your other area(s) of expertise..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Official Email Address <span class="text-rose-500">*</span></label>
+                <input type="email" id="reg-jury-email" required placeholder="e.g., name@institution.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Phone Number (WhatsApp) <span class="text-rose-500">*</span></label>
+                <input type="text" id="reg-jury-phone" required placeholder="e.g., +6012-3456789" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1.5">Evaluation Mode <span class="text-rose-500">*</span></label>
+              <input type="hidden" id="reg-jury-mode" value="F2F" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" id="btn-mode-f2f" onclick="selectEvaluationMode('F2F')" class="flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-900 bg-white text-left transition">
+                  <div class="w-10 h-10 rounded-xl bg-purple-100 text-[#6B1D7B] flex items-center justify-center shrink-0 text-base">
+                    <i class="fa-solid fa-people-arrows"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-black text-slate-900">Face-to-Face (F2F)</div>
+                    <div class="text-[11px] text-slate-500 font-medium">Generates ID: <span class="font-mono font-bold text-slate-700">JF1, JF2...</span></div>
+                  </div>
+                </button>
+                <button type="button" id="btn-mode-online" onclick="selectEvaluationMode('Online')" class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition">
+                  <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 text-base">
+                    <i class="fa-solid fa-video"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-black text-slate-900">Online Evaluation</div>
+                    <div class="text-[11px] text-slate-500 font-medium">Generates ID: <span class="font-mono font-bold text-slate-700">JO1, JO2...</span></div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#7E227B] hover:bg-[#6B1D7B] text-white text-sm font-extrabold shadow-md flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-id-card"></i> Complete Registration &amp; Generate Credentials
             </button>
           </form>
         </div>
@@ -355,34 +429,47 @@
 
       <!-- Right Column: Evaluation Rubric Form -->
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-        <div id="jury-rubric-placeholder" class="py-16 text-center space-y-3">
-          <div class="w-14 h-14 rounded-2xl bg-purple-50 text-[#6B1D7B] flex items-center justify-center mx-auto text-2xl">
-            <i class="fa-solid fa-clipboard-check"></i>
+        <form id="jury-rubric-form" onsubmit="submitJuryEvaluation(event)" class="space-y-5">
+          <!-- Official Evaluation Header -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <div class="text-[10px] font-extrabold text-[#6B1D7B] uppercase tracking-wider">Official Evaluation Instrument</div>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">iiDEX 2027 Innovation Rubric (100 Marks)</h3>
+            </div>
+            <div id="eval-live-score-box" class="px-4 py-2.5 rounded-xl bg-[#0B1F3A] text-white text-right shrink-0 shadow-xs">
+              <div class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Calculated Total</div>
+              <div class="text-xl font-black text-amber-400"><span id="eval-live-total">0</span> <span class="text-xs text-slate-300 font-bold">/ 100</span></div>
+            </div>
           </div>
-          <h3 class="text-base font-extrabold text-slate-800">Select a Participant to Evaluate</h3>
-          <p class="text-xs text-slate-500 max-w-md mx-auto">
-            Click on any assigned project from the list on the left to open the 5-criteria innovation evaluation rubric.
-          </p>
-        </div>
 
-        <form id="jury-rubric-form" onsubmit="submitJuryEvaluation(event)" class="hidden space-y-5">
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Project Selector Dropdown + Manual Entry -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Select Assigned Project / Participant <span class="text-rose-500">*</span></label>
+              <select id="eval-project-select" onchange="selectProjectForEvaluation(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]">
+                <option value="">-- Choose Assigned Project --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Or Enter Project ID Manually <span class="text-rose-500">*</span></label>
+              <input type="text" id="eval-project-manual-id" oninput="handleManualProjectIdInput(this.value)" placeholder="E.G., IIDEX-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#6B1D7B]" />
+            </div>
+          </div>
+
+          <!-- Active Project Banner (Shown when a project is selected) -->
+          <div id="eval-active-project-banner" class="hidden p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
-                <span id="eval-project-id" class="px-2 py-0.5 rounded bg-[#6B1D7B] text-white text-xs font-black">ID</span>
-                <span id="eval-project-category" class="text-xs font-bold text-slate-500">Category</span>
+                <span id="eval-project-id" class="px-2 py-0.5 rounded bg-[#6B1D7B] text-white text-[11px] font-black">ID</span>
+                <span id="eval-project-category" class="text-[11px] font-bold text-slate-600">Category</span>
               </div>
-              <h3 id="eval-project-title" class="text-base font-black text-slate-900 mt-1">Innovation Title</h3>
-              <p id="eval-project-presenter" class="text-xs text-slate-600 font-medium">Presenter</p>
-            </div>
-            <div id="eval-live-score-box" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-right shrink-0">
-              <div class="text-[10px] font-bold text-slate-400 uppercase">Current Total</div>
-              <div class="text-xl font-black text-[#6B1D7B]"><span id="eval-live-total">0</span> <span class="text-xs text-slate-400">/ 100</span></div>
+              <div id="eval-project-title" class="text-xs sm:text-sm font-black text-slate-900 mt-1">Innovation Title</div>
+              <div id="eval-project-presenter" class="text-[11px] text-slate-600 font-medium">Presenter</div>
             </div>
           </div>
 
-          <!-- 5 Rubric Criteria -->
-          <div id="rubric-criteria-container" class="space-y-3.5">
+          <!-- 10 Rubric Criteria Cards (10 Marks Each = 100 Marks) -->
+          <div id="rubric-criteria-container" class="space-y-4">
             <!-- Populated dynamically -->
           </div>
 
@@ -394,7 +481,7 @@
 
           <div class="flex items-center justify-end gap-3 pt-2">
             <button type="button" onclick="cancelRubricSelection()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">
-              Cancel
+              Clear Selection
             </button>
             <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md flex items-center gap-2">
               <i class="fa-solid fa-paper-plane"></i> Submit Evaluation Marks
@@ -424,7 +511,7 @@
         <div id="kpi-total-evals" class="text-2xl font-black text-emerald-600 mt-1">0</div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-        <div class="text-[11px] font-extrabold text-slate-400 uppercase">Gold Medalists (&ge;80)</div>
+        <div id="kpi-gold-label" class="text-[11px] font-extrabold text-slate-400 uppercase">Gold Medalists (&ge;80)</div>
         <div id="kpi-gold-count" class="text-2xl font-black text-amber-500 mt-1">0</div>
       </div>
     </div>
@@ -455,15 +542,23 @@
             <option value="F2F">Face-to-Face (F2F)</option>
             <option value="Online">Online / Virtual</option>
           </select>
+          <select id="filter-analysis-category" onchange="renderAdminAnalysis()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white max-w-[210px]">
+            <option value="ALL">All 5 Categories</option>
+            <option value="Category 1: Green Technology">Category 1: Green Technology</option>
+            <option value="Category 2: Internet of Things (IoT)">Category 2: Internet of Things (IoT)</option>
+            <option value="Category 3: Artificial Intelligence (AI)">Category 3: Artificial Intelligence (AI)</option>
+            <option value="Category 4: Social Innovation">Category 4: Social Innovation</option>
+            <option value="Category 5: Applied Engineering Technology">Category 5: Applied Engineering Technology</option>
+          </select>
           <select id="filter-analysis-medal" onchange="renderAdminAnalysis()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
             <option value="ALL">All Medal Categories</option>
-            <option value="Gold Medal">Gold Medal (80–100)</option>
-            <option value="Silver Medal">Silver Medal (70–79.9)</option>
-            <option value="Bronze Medal">Bronze Medal (60–69.9)</option>
-            <option value="Certificate">Certificate (&lt;60)</option>
+            <option value="Gold Medal">Gold Medal</option>
+            <option value="Silver Medal">Silver Medal</option>
+            <option value="Bronze Medal">Bronze Medal</option>
+            <option value="Certificate">Certificate</option>
             <option value="Pending">Pending Evaluation</option>
           </select>
-          <input type="text" id="filter-analysis-search" oninput="renderAdminAnalysis()" placeholder="Search Project ID, title, or presenter..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-60" />
+          <input type="text" id="filter-analysis-search" oninput="renderAdminAnalysis()" placeholder="Search Project ID, title, or presenter..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-56" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -490,10 +585,12 @@
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
                 <th class="py-3 px-4">Project ID</th>
                 <th class="py-3 px-4">Innovation Title &amp; Presenter</th>
+                <th class="py-3 px-4">Category</th>
                 <th class="py-3 px-4">Mode</th>
                 <th class="py-3 px-4">Individual Jury Scores</th>
                 <th class="py-3 px-4 text-center">Average Score</th>
                 <th class="py-3 px-4 text-center">Official Medal</th>
+                <th class="py-3 px-4 text-center">Special Awards</th>
               </tr>
             </thead>
             <tbody id="admin-average-tbody" class="divide-y divide-slate-100 text-xs">
@@ -552,7 +649,13 @@
           </div>
           <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Category</label>
-            <input type="text" id="proj-category" required placeholder="e.g., Green Tech" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <select id="proj-category" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="Category 1: Green Technology">Category 1: Green Technology</option>
+              <option value="Category 2: Internet of Things (IoT)">Category 2: Internet of Things (IoT)</option>
+              <option value="Category 3: Artificial Intelligence (AI)">Category 3: Artificial Intelligence (AI)</option>
+              <option value="Category 4: Social Innovation">Category 4: Social Innovation</option>
+              <option value="Category 5: Applied Engineering Technology">Category 5: Applied Engineering Technology</option>
+            </select>
           </div>
           <div class="lg:col-span-2 flex flex-col justify-between">
             <div>
@@ -573,14 +676,22 @@
 
       <!-- Participants & Jury Mapping Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200">
-          <h3 class="text-sm font-black text-slate-900">Participant List &amp; Multi-Jury Assignment Mapping</h3>
-          <p class="text-[11px] text-slate-500">Assign 2 or 3 juries per project using the dropdown selector, or edit/delete entries if corrections are needed.</p>
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Participant List &amp; Multi-Jury Assignment Mapping</h3>
+            <p class="text-[11px] text-slate-500">Assign 2 or 3 juries per project using the dropdown selector, or select multiple rows to delete at once.</p>
+          </div>
+          <button type="button" id="btn-bulk-delete-participants" onclick="confirmBulkDeleteParticipants()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs shrink-0 transition">
+            <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="selected-participants-count">0</span>)
+          </button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                <th class="py-3 px-4 w-10">
+                  <input type="checkbox" id="cb-select-all-participants" onchange="toggleSelectAllParticipants(this.checked)" class="w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B] cursor-pointer" title="Select all participants" />
+                </th>
                 <th class="py-3 px-4">Project ID</th>
                 <th class="py-3 px-4">Innovation Details</th>
                 <th class="py-3 px-4">Mode</th>
@@ -642,6 +753,25 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Organizer Master Key (For New Admin Registration)</label>
           <input type="text" id="settings-master-key" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold" />
           <p class="text-[11px] text-slate-500 mt-1">Change this from the default key to restrict who can register new Admin accounts.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <div class="text-xs font-black text-slate-900 uppercase tracking-wider">Medal Marks Thresholds (Out of 100)</div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-amber-700 mb-1">Gold (&ge;)</label>
+              <input type="number" id="settings-gold-min" min="0" max="100" step="0.5" value="80" class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-black text-center" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Silver (&ge;)</label>
+              <input type="number" id="settings-silver-min" min="0" max="100" step="0.5" value="70" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-black text-center" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-orange-700 mb-1">Bronze (&ge;)</label>
+              <input type="number" id="settings-bronze-min" min="0" max="100" step="0.5" value="60" class="w-full px-2.5 py-2 rounded-xl border border-orange-300 bg-orange-50/40 text-xs font-black text-center" />
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500">Scores below Bronze minimum are awarded a <strong>Certificate</strong>.</p>
         </div>
 
         <button type="button" onclick="saveSystemConfig()" class="w-full py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-slate-900 text-white text-xs font-extrabold shadow-xs">
@@ -792,11 +922,116 @@
     const STORAGE_KEY = "iidex_2027_state_v4";
 
     const RUBRIC_CRITERIA = [
-      { id: "novelty", label: "1. Novelty & Originality", desc: "Uniqueness of idea, inventiveness, and clear differentiation from existing solutions.", max: 25 },
-      { id: "impact", label: "2. Practicality & Societal/Industry Impact", desc: "Real-world applicability, problem-solving effectiveness, and sustainability.", max: 25 },
-      { id: "technical", label: "3. Technical Execution & Prototype Maturity", desc: "Methodology rigor, functional prototype validation, and engineering quality.", max: 20 },
-      { id: "commercial", label: "4. Commercialization & Market Readiness", desc: "IP protection potential, scalability, cost-effectiveness, and market demand.", max: 15 },
-      { id: "presentation", label: "5. Pitching & Visual Presentation", desc: "Clarity of explanation, poster/video quality, and Q&A responsiveness.", max: 15 }
+      {
+        id: "novelty",
+        num: 1,
+        sectionTitle: "1. INVENTIVENESS, NOVELTY & ORIGINALITY (10 MARKS)",
+        label: "Inventiveness, Novelty & Originality",
+        desc: "Originality of the innovation, high level of newness in design/process incorporated in the developed solution/technology, and superiority over prior art.",
+        low: "1–3: Lacks information in terms of novelty and fundamentally",
+        mid: "4–7: Good information in terms of novelty and fundamentally",
+        high: "8–10: Abundance information in terms of novelty and fundamentally",
+        max: 10
+      },
+      {
+        id: "problem_solving",
+        num: 2,
+        sectionTitle: "2. PROBLEM SOLVING ABILITY (10 MARKS)",
+        label: "Problem Solving Ability",
+        desc: "Usefulness in solving practical problems across local, regional, national, or global scales.",
+        low: "1–3: Local / basic usefulness in solving problem",
+        mid: "4–7: Regional problem",
+        high: "8–10: Country and global problem",
+        max: 10
+      },
+      {
+        id: "technical_quality",
+        num: 3,
+        sectionTitle: "3. TECHNICAL QUALITY & METHODOLOGY (10 MARKS)",
+        label: "Technical Quality & Methodology",
+        desc: "Soundness of engineering, scientific methodology, system architecture, and technical execution.",
+        low: "1–3: Basic / incomplete methodology",
+        mid: "4–7: Well-structured and functional method",
+        high: "8–10: Rigorous, validated & high-precision execution",
+        max: 10
+      },
+      {
+        id: "prototype",
+        num: 4,
+        sectionTitle: "4. PROTOTYPE MATURITY & FUNCTIONALITY (10 MARKS)",
+        label: "Prototype Maturity & Functionality",
+        desc: "Readiness level of the developed prototype, proof-of-concept, or working demonstration.",
+        low: "1–3: Concept / early sketch stage",
+        mid: "4–7: Working laboratory prototype",
+        high: "8–10: Fully functional, field-tested prototype",
+        max: 10
+      },
+      {
+        id: "applicability",
+        num: 5,
+        sectionTitle: "5. PRACTICALITY & APPLICABILITY (10 MARKS)",
+        label: "Practicality & Applicability",
+        desc: "Ease of implementation, usability, and operational suitability for end-users or industry.",
+        low: "1–3: Limited practical usability",
+        mid: "4–7: Practical with minor adaptation",
+        high: "8–10: Ready for immediate real-world deployment",
+        max: 10
+      },
+      {
+        id: "impact",
+        num: 6,
+        sectionTitle: "6. SOCIETAL, ECONOMIC & ENVIRONMENTAL IMPACT (10 MARKS)",
+        label: "Societal, Economic & Environmental Impact",
+        desc: "Contribution to sustainability, community wellbeing, cost savings, or SDG alignment.",
+        low: "1–3: Minimal measurable impact",
+        mid: "4–7: Moderate positive impact",
+        high: "8–10: Significant sustainable & high-value impact",
+        max: 10
+      },
+      {
+        id: "commercialization",
+        num: 7,
+        sectionTitle: "7. COMMERCIALIZATION POTENTIAL (10 MARKS)",
+        label: "Commercialization Potential",
+        desc: "Market demand, scalability, business model viability, and industry adoption readiness.",
+        low: "1–3: Low market readiness / unclear demand",
+        mid: "4–7: Good potential with defined target users",
+        high: "8–10: High demand & strong market scalability",
+        max: 10
+      },
+      {
+        id: "ip_potential",
+        num: 8,
+        sectionTitle: "8. INTELLECTUAL PROPERTY (IP) POTENTIAL (10 MARKS)",
+        label: "Intellectual Property (IP) Potential",
+        desc: "Patentability, copyright, industrial design, or trademark protection status and potential.",
+        low: "1–3: No IP element identified",
+        mid: "4–7: Potential for copyright / trade secret",
+        high: "8–10: Strong patent potential or IP filed/granted",
+        max: 10
+      },
+      {
+        id: "cost_effectiveness",
+        num: 9,
+        sectionTitle: "9. COST EFFECTIVENESS & VALUE (10 MARKS)",
+        label: "Cost Effectiveness & Value",
+        desc: "Economic efficiency of production/development compared to existing competing solutions.",
+        low: "1–3: High cost with unclear return",
+        mid: "4–7: Reasonable cost vs. benefit ratio",
+        high: "8–10: Highly cost-effective with strong ROI",
+        max: 10
+      },
+      {
+        id: "presentation",
+        num: 10,
+        sectionTitle: "10. PRESENTATION & COMMUNICATION (10 MARKS)",
+        label: "Presentation & Communication",
+        desc: "Clarity of pitching, visual aids/poster quality, demonstration, and Q&A handling.",
+        low: "1–3: Unclear delivery or limited visuals",
+        mid: "4–7: Clear explanation & good poster/video",
+        high: "8–10: Compelling, professional & convincing pitch",
+        max: 10
+      }
     ];
 
     const state = {
@@ -809,23 +1044,30 @@
           projectId: "ENG-01",
           title: "Smart Solar Microgrid Controller with AI Load Forecasting",
           presenter: "Muhammad Hafiz Bin Roslan",
-          category: "Green Energy & Sustainability",
+          category: "Category 1: Green Technology",
           mode: "F2F",
-          assignedJuries: []
+          assignedJuries: [],
+          isBestOfBest: false,
+          isBestOfCategory: false
         },
         {
           projectId: "ICT-02",
           title: "Non-Invasive IoT Early Diabetic Foot Ulcer Screening Insole",
           presenter: "Nur Aina Syahirah Binti Zulkifli",
-          category: "Medical & Healthcare Tech",
+          category: "Category 2: Internet of Things (IoT)",
           mode: "Online",
-          assignedJuries: []
+          assignedJuries: [],
+          isBestOfBest: false,
+          isBestOfCategory: false
         }
       ],
       evaluations: [],
       settings: {
         scoreVisibility: "visible",
         masterKey: "IIDEX2027-MASTER",
+        goldMin: 80,
+        silverMin: 70,
+        bronzeMin: 60,
         refNo: "UTEM.100-12/1/6(40)",
         letterDate: "19 Mei 2027 / 12 Zulhijjah 1448H",
         judgingEndDate: "31 Mei 2027",
@@ -1103,15 +1345,80 @@
     // =====================================================================
     // AUTHENTICATION HANDLERS (JURY, ADMIN & DUMMY SANDBOX DEMO)
     // =====================================================================
+    window.handleUtemStaffToggle = function() {
+      const cb = document.getElementById("reg-jury-utem-staff");
+      const instInput = document.getElementById("reg-jury-institution");
+      const facultyWrapper = document.getElementById("utem-faculty-wrapper");
+      const facultySelect = document.getElementById("reg-jury-utem-faculty");
+      if (!cb || !instInput) return;
+      if (cb.checked) {
+        instInput.value = "Universiti Teknikal Malaysia Melaka (UTeM)";
+        if (facultyWrapper) facultyWrapper.classList.remove("hidden");
+        if (facultySelect) facultySelect.required = true;
+      } else {
+        if (instInput.value.startsWith("Universiti Teknikal Malaysia Melaka")) {
+          instInput.value = "";
+        }
+        if (facultyWrapper) facultyWrapper.classList.add("hidden");
+        if (facultySelect) {
+          facultySelect.required = false;
+          facultySelect.value = "";
+        }
+      }
+    };
+
+    window.handleUtemFacultyChange = function() {
+      const facultySelect = document.getElementById("reg-jury-utem-faculty");
+      const deptInput = document.getElementById("reg-jury-faculty");
+      if (facultySelect && deptInput && facultySelect.value) {
+        deptInput.value = facultySelect.value;
+      }
+    };
+
+    window.handleJuryExpertiseChange = function() {
+      const otherCb = document.getElementById("reg-jury-expertise-other-cb");
+      const otherWrapper = document.getElementById("reg-jury-expertise-other-wrapper");
+      const otherInput = document.getElementById("reg-jury-expertise-other");
+      if (!otherCb || !otherWrapper || !otherInput) return;
+      if (otherCb.checked) {
+        otherWrapper.classList.remove("hidden");
+        otherInput.required = true;
+      } else {
+        otherWrapper.classList.add("hidden");
+        otherInput.required = false;
+        otherInput.value = "";
+      }
+    };
+
+    function generateUniquePassword(prefix) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return `${prefix}-${code}`;
+    }
+
     window.handleJuryRegistration = async function(event) {
       event.preventDefault();
       const name = document.getElementById("reg-jury-name").value.trim();
+      const isUtemStaff = Boolean(document.getElementById("reg-jury-utem-staff")?.checked);
       const email = document.getElementById("reg-jury-email").value.trim().toLowerCase();
       const institution = document.getElementById("reg-jury-institution").value.trim();
       const faculty = document.getElementById("reg-jury-faculty").value.trim();
+      const selectedExpertises = Array.from(document.querySelectorAll(".reg-jury-expertise-cb:checked")).map((cb) => cb.value);
+      const otherCb = document.getElementById("reg-jury-expertise-other-cb");
+      const expertiseOther = (document.getElementById("reg-jury-expertise-other")?.value || "").trim();
+      if (otherCb?.checked) {
+        selectedExpertises.push(expertiseOther || "Others");
+      }
+      if (selectedExpertises.length === 0) {
+        showToast("Please select at least one Area of Expertise.", "error");
+        return;
+      }
+      const expertise = selectedExpertises.join(", ");
       const phone = document.getElementById("reg-jury-phone").value.trim();
       const mode = document.getElementById("reg-jury-mode").value;
-      const password = document.getElementById("reg-jury-password").value;
 
       if (state.juries.some((j) => j.email.toLowerCase() === email)) {
         showToast("This email is already registered. Please sign in instead.", "error");
@@ -1121,13 +1428,16 @@
       const prefix = mode === "F2F" ? "JF" : "JO";
       const existingCount = state.juries.filter((j) => j.mode === mode).length;
       const juryId = `${prefix}${existingCount + 1}`;
+      const password = generateUniquePassword(prefix);
 
       const newJury = {
         juryId,
         name,
+        isUtemStaff,
         email,
         institution,
         faculty,
+        expertise,
         phone,
         mode,
         password,
@@ -1149,6 +1459,35 @@
       showToast(`Registration successful! Your assigned Jury ID is ${juryId}.`, "success");
       showScreen("jury");
       renderJuryWorkspace();
+
+      openModal(`
+        <div class="p-6 sm:p-8 flex flex-col justify-center h-full max-w-md mx-auto text-center space-y-5">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-black text-slate-900">Registration Complete!</h3>
+            <p class="text-xs text-slate-500 mt-1">Please save your auto-generated login credentials for future access.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-left">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-xs font-bold text-slate-500">Jury ID</span>
+              <span class="text-base font-mono font-black text-[#6B1D7B]">${juryId}</span>
+            </div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-xs font-bold text-slate-500">Generated Password</span>
+              <span class="text-base font-mono font-black text-slate-900">${password}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">Evaluation Mode</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${mode === "F2F" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800"}">${mode === "F2F" ? "Face-to-Face (F2F)" : "Online Evaluation"}</span>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#6B1D7B] hover:bg-[#551562] text-white text-sm font-extrabold shadow-md">
+            Continue to Jury Dashboard
+          </button>
+        </div>
+      `);
     };
 
     window.handleJurySignIn = function(event) {
@@ -1234,7 +1573,6 @@
         (a) => a.email.toLowerCase() === email && a.password === password
       );
 
-      // Direct cloud lookup fallback if state hasn't synced yet
       if (!matched && db) {
         try {
           const snap = await getDoc(doc(db, "iidex_admins", email));
@@ -1248,7 +1586,6 @@
         }
       }
 
-      // Bootstrap fallback if no custom admin has been registered yet
       if (!matched && state.admins.length === 0 && email === "admin@utem.edu.my" && password === "admin2027") {
         matched = { email: "admin@utem.edu.my", name: "iiDEX 2027 Secretariat Admin" };
       }
@@ -1349,18 +1686,116 @@
       }
 
       document.getElementById("jury-progress-pill").textContent = `${evaluatedCount} / ${assignedProjects.length} Evaluated`;
+
+      const selectEl = document.getElementById("eval-project-select");
+      if (selectEl) {
+        const currentVal = state.selectedProjectId || "";
+        selectEl.innerHTML =
+          `<option value="">-- Choose Assigned Project --</option>` +
+          assignedProjects
+            .map((p) => `<option value="${p.projectId}" ${p.projectId === currentVal ? "selected" : ""}>${p.projectId} — ${p.title}</option>`)
+            .join("");
+      }
+
+      if (!document.getElementById("rubric-criteria-container")?.hasChildNodes()) {
+        renderRubricCriteriaCards(null);
+      }
     }
+
+    function renderRubricCriteriaCards(existingEval) {
+      const container = document.getElementById("rubric-criteria-container");
+      if (!container) return;
+      container.innerHTML = RUBRIC_CRITERIA.map((c) => {
+        const savedVal = existingEval?.scores?.[c.id] ?? null;
+        const buttons = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          .map((n) => {
+            const isActive = Number(savedVal) === n;
+            return `<button type="button" data-criterion="${c.id}" data-score="${n}" onclick="setRubricButtonScore('${c.id}', ${n})"
+              class="rubric-btn-${c.id} h-9 rounded-lg border text-xs font-extrabold transition ${
+                isActive
+                  ? "bg-[#6B1D7B] text-white border-[#6B1D7B] shadow-xs"
+                  : "bg-white text-slate-700 border-slate-300 hover:border-[#6B1D7B] hover:text-[#6B1D7B]"
+              }">${n}</button>`;
+          })
+          .join("");
+
+        return `
+          <div class="space-y-2.5">
+            <div class="bg-slate-100 border-l-4 border-[#6B1D7B] px-3.5 py-2 text-xs font-black text-slate-900 tracking-wide">
+              ${c.sectionTitle}
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-xs sm:text-sm font-black text-slate-900">${c.label} <span class="text-[#6B1D7B] font-extrabold">(10 Marks)</span></div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${c.desc}</div>
+                </div>
+                <span id="rubric-score-badge-${c.id}" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold">
+                  Score: ${savedVal !== null ? savedVal : "-"} / 10
+                </span>
+              </div>
+              <input type="hidden" id="score-input-${c.id}" value="${savedVal !== null ? savedVal : ""}" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] leading-snug">
+                <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-medium">${c.low}</div>
+                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-medium">${c.mid}</div>
+                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">${c.high}</div>
+              </div>
+              <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 pt-0.5">
+                ${buttons}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      recalculateRubricTotal();
+    }
+
+    window.setRubricButtonScore = function(criterionId, score) {
+      const hiddenInput = document.getElementById(`score-input-${criterionId}`);
+      if (hiddenInput) hiddenInput.value = score;
+      const badge = document.getElementById(`rubric-score-badge-${criterionId}`);
+      if (badge) badge.textContent = `Score: ${score} / 10`;
+
+      document.querySelectorAll(`.rubric-btn-${criterionId}`).forEach((btn) => {
+        const isActive = Number(btn.getAttribute("data-score")) === Number(score);
+        btn.className = `rubric-btn-${criterionId} h-9 rounded-lg border text-xs font-extrabold transition ${
+          isActive
+            ? "bg-[#6B1D7B] text-white border-[#6B1D7B] shadow-xs"
+            : "bg-white text-slate-700 border-slate-300 hover:border-[#6B1D7B] hover:text-[#6B1D7B]"
+        }`;
+      });
+      recalculateRubricTotal();
+    };
+
+    window.handleManualProjectIdInput = function(val) {
+      const code = String(val || "").trim().toUpperCase();
+      const found = state.projects.find((p) => p.projectId.toUpperCase() === code);
+      if (found) {
+        selectProjectForEvaluation(found.projectId);
+      } else {
+        state.selectedProjectId = code || null;
+        const banner = document.getElementById("eval-active-project-banner");
+        if (banner) banner.classList.add("hidden");
+      }
+    };
 
     window.selectProjectForEvaluation = function(projectId) {
       const jury = getActiveJuryProfile();
+      if (!jury) return;
+      if (!projectId) {
+        cancelRubricSelection();
+        return;
+      }
       const project = state.projects.find((p) => p.projectId === projectId);
-      if (!jury || !project) return;
+      if (!project) return;
 
       state.selectedProjectId = projectId;
       renderJuryWorkspace();
 
-      document.getElementById("jury-rubric-placeholder").classList.add("hidden");
-      document.getElementById("jury-rubric-form").classList.remove("hidden");
+      const manualInput = document.getElementById("eval-project-manual-id");
+      if (manualInput) manualInput.value = project.projectId;
+      const banner = document.getElementById("eval-active-project-banner");
+      if (banner) banner.classList.remove("hidden");
 
       document.getElementById("eval-project-id").textContent = project.projectId;
       document.getElementById("eval-project-category").textContent = project.category;
@@ -1374,57 +1809,15 @@
         (ev) => ev.projectId === projectId && ev.juryId === jury.juryId
       );
 
-      const container = document.getElementById("rubric-criteria-container");
-      container.innerHTML = RUBRIC_CRITERIA.map((c) => {
-        const savedVal = existingEval?.scores?.[c.id] ?? Math.round(c.max * 0.8);
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <div class="text-xs font-extrabold text-slate-900">${c.label}</div>
-                <div class="text-[11px] text-slate-500">${c.desc}</div>
-              </div>
-              <div class="shrink-0 flex items-center gap-1">
-                <input type="number" id="score-input-${c.id}" min="0" max="${c.max}" step="0.5" value="${savedVal}"
-                  oninput="syncRubricSlider('${c.id}', ${c.max})"
-                  class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-xs font-black text-right bg-white" />
-                <span class="text-[11px] font-bold text-slate-500">/ ${c.max}</span>
-              </div>
-            </div>
-            <input type="range" id="score-slider-${c.id}" min="0" max="${c.max}" step="0.5" value="${savedVal}"
-              oninput="syncRubricNumber('${c.id}')"
-              class="w-full accent-[#6B1D7B]" />
-          </div>
-        `;
-      }).join("");
-
+      renderRubricCriteriaCards(existingEval);
       document.getElementById("eval-remarks").value = existingEval?.remarks || "";
-      recalculateRubricTotal();
-    };
-
-    window.syncRubricNumber = function(criterionId) {
-      const slider = document.getElementById(`score-slider-${criterionId}`);
-      const num = document.getElementById(`score-input-${criterionId}`);
-      if (slider && num) num.value = slider.value;
-      recalculateRubricTotal();
-    };
-
-    window.syncRubricSlider = function(criterionId, maxVal) {
-      const slider = document.getElementById(`score-slider-${criterionId}`);
-      const num = document.getElementById(`score-input-${criterionId}`);
-      if (!num) return;
-      let val = parseFloat(num.value);
-      if (isNaN(val) || val < 0) val = 0;
-      if (val > maxVal) val = maxVal;
-      num.value = val;
-      if (slider) slider.value = val;
-      recalculateRubricTotal();
     };
 
     function recalculateRubricTotal() {
       let total = 0;
       RUBRIC_CRITERIA.forEach((c) => {
-        const val = parseFloat(document.getElementById(`score-input-${c.id}`)?.value || 0);
+        const raw = document.getElementById(`score-input-${c.id}`)?.value;
+        const val = raw !== "" && raw !== undefined ? parseFloat(raw) : 0;
         total += isNaN(val) ? 0 : val;
       });
       const rounded = Math.round(total * 10) / 10;
@@ -1435,21 +1828,42 @@
 
     window.cancelRubricSelection = function() {
       state.selectedProjectId = null;
-      document.getElementById("jury-rubric-form").classList.add("hidden");
-      document.getElementById("jury-rubric-placeholder").classList.remove("hidden");
+      const selectEl = document.getElementById("eval-project-select");
+      if (selectEl) selectEl.value = "";
+      const manualInput = document.getElementById("eval-project-manual-id");
+      if (manualInput) manualInput.value = "";
+      const banner = document.getElementById("eval-active-project-banner");
+      if (banner) banner.classList.add("hidden");
+      const remarks = document.getElementById("eval-remarks");
+      if (remarks) remarks.value = "";
+      renderRubricCriteriaCards(null);
       renderJuryWorkspace();
     };
 
     window.submitJuryEvaluation = async function(event) {
       event.preventDefault();
       const jury = getActiveJuryProfile();
-      const project = state.projects.find((p) => p.projectId === state.selectedProjectId);
-      if (!jury || !project) return;
+      const manualId = (document.getElementById("eval-project-manual-id")?.value || "").trim().toUpperCase();
+      const activeProjectId = state.selectedProjectId || manualId;
+      if (!jury || !activeProjectId) {
+        showToast("Please select an assigned project or enter a Project ID first.", "error");
+        return;
+      }
+      const project = state.projects.find((p) => p.projectId === activeProjectId) || {
+        projectId: activeProjectId,
+        title: activeProjectId,
+        mode: jury.mode || "F2F"
+      };
 
       const scores = {};
-      RUBRIC_CRITERIA.forEach((c) => {
-        scores[c.id] = parseFloat(document.getElementById(`score-input-${c.id}`).value || 0);
-      });
+      for (const c of RUBRIC_CRITERIA) {
+        const raw = document.getElementById(`score-input-${c.id}`)?.value;
+        if (raw === "" || raw === undefined) {
+          showToast(`Please select a score (1–10) for "${c.label}".`, "error");
+          return;
+        }
+        scores[c.id] = parseFloat(raw);
+      }
       const totalScore = recalculateRubricTotal();
       const remarks = document.getElementById("eval-remarks").value.trim();
       const evalId = `${project.projectId}_${jury.juryId}`;
@@ -1489,13 +1903,16 @@
     };
 
     // =====================================================================
-    // ADMIN WORKSPACE: MULTI-JURY AVERAGES, CRUD & SETTINGS
+    // ADMIN WORKSPACE: MULTI-JURY AVERAGES, CRUD, EXCEL IMPORT & SETTINGS
     // =====================================================================
     function classifyOfficialMedal(avgScore) {
       if (avgScore === null || avgScore === undefined) return "Pending";
-      if (avgScore >= 80) return "Gold Medal";
-      if (avgScore >= 70) return "Silver Medal";
-      if (avgScore >= 60) return "Bronze Medal";
+      const goldMin = Number(state.settings.goldMin ?? 80);
+      const silverMin = Number(state.settings.silverMin ?? 70);
+      const bronzeMin = Number(state.settings.bronzeMin ?? 60);
+      if (avgScore >= goldMin) return "Gold Medal";
+      if (avgScore >= silverMin) return "Silver Medal";
+      if (avgScore >= bronzeMin) return "Bronze Medal";
       return "Certificate";
     }
 
@@ -1518,6 +1935,9 @@
 
     window.renderAdminWorkspace = function() {
       const summaries = computeParticipantSummaries();
+      const goldMin = Number(state.settings.goldMin ?? 80);
+      const goldLbl = document.getElementById("kpi-gold-label");
+      if (goldLbl) goldLbl.innerHTML = `Gold Medalists (&ge;${goldMin})`;
       document.getElementById("kpi-total-projects").textContent = state.projects.length;
       document.getElementById("kpi-total-juries").textContent = state.juries.length;
       document.getElementById("kpi-total-evals").textContent = state.evaluations.length;
@@ -1539,13 +1959,32 @@
       });
     };
 
+    window.toggleSpecialAward = async function(projectId, awardKey) {
+      const proj = state.projects.find((p) => p.projectId === projectId);
+      if (!proj) return;
+      proj[awardKey] = !proj[awardKey];
+      saveLocalBackup();
+      if (db) {
+        try {
+          await setDoc(doc(db, "iidex_projects", projectId), proj);
+        } catch (e) {
+          console.warn("Saved award locally; cloud sync pending:", e);
+        }
+      }
+      renderAdminAnalysis();
+      const label = awardKey === "isBestOfBest" ? "Best of the Best" : "Best of Category";
+      showToast(`${proj[awardKey] ? "Assigned" : "Removed"} ${label} for ${projectId}.`, "success");
+    };
+
     window.renderAdminAnalysis = function() {
       const modeFilter = document.getElementById("filter-analysis-mode")?.value || "ALL";
+      const categoryFilter = document.getElementById("filter-analysis-category")?.value || "ALL";
       const medalFilter = document.getElementById("filter-analysis-medal")?.value || "ALL";
       const query = (document.getElementById("filter-analysis-search")?.value || "").trim().toLowerCase();
 
       const summaries = computeParticipantSummaries().filter((item) => {
         if (modeFilter !== "ALL" && item.mode !== modeFilter) return false;
+        if (categoryFilter !== "ALL" && item.category !== categoryFilter) return false;
         if (medalFilter !== "ALL" && item.medal !== medalFilter) return false;
         if (
           query &&
@@ -1562,7 +2001,7 @@
       if (!tbody) return;
 
       if (summaries.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-semibold">No participant records match the selected filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-semibold">No participant records match the selected filter.</td></tr>`;
         return;
       }
 
@@ -1586,12 +2025,18 @@
                   .join("")
               : `<span class="text-slate-400 italic">Awaiting jury marks</span>`;
 
+          const bestBestActive = Boolean(s.isBestOfBest);
+          const bestCatActive = Boolean(s.isBestOfCategory);
+
           return `
             <tr class="hover:bg-slate-50/70">
               <td class="py-3 px-4 font-black text-slate-900">${s.projectId}</td>
               <td class="py-3 px-4">
-                <div class="font-extrabold text-slate-900">${s.title}</div>
-                <div class="text-[11px] text-slate-500">${s.presenter} • ${s.category}</div>
+                <div class="font-extrabold text-slate-900">${s.title || "-"}</div>
+                <div class="text-[11px] text-slate-500">${s.presenter || "-"}</div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="inline-block px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold">${s.category || "Uncategorized"}</span>
               </td>
               <td class="py-3 px-4">
                 <span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${
@@ -1605,6 +2050,26 @@
               <td class="py-3 px-4 text-center">
                 <span class="px-2.5 py-1 rounded-full border text-[11px] font-extrabold ${medalBadges[s.medal]}">${s.medal}</span>
               </td>
+              <td class="py-3 px-4 text-center whitespace-nowrap">
+                <div class="inline-flex flex-col gap-1">
+                  <button type="button" onclick="toggleSpecialAward('${s.projectId}', 'isBestOfBest')"
+                    class="px-2 py-1 rounded-lg border text-[10px] font-extrabold transition ${
+                      bestBestActive
+                        ? "bg-amber-400 text-slate-950 border-amber-500 shadow-xs"
+                        : "bg-white text-slate-500 border-slate-200 hover:border-amber-400 hover:text-amber-700"
+                    }">
+                    <i class="fa-solid fa-crown mr-1"></i>Best of the Best
+                  </button>
+                  <button type="button" onclick="toggleSpecialAward('${s.projectId}', 'isBestOfCategory')"
+                    class="px-2 py-1 rounded-lg border text-[10px] font-extrabold transition ${
+                      bestCatActive
+                        ? "bg-[#6B1D7B] text-white border-[#551562] shadow-xs"
+                        : "bg-white text-slate-500 border-slate-200 hover:border-[#6B1D7B] hover:text-[#6B1D7B]"
+                    }">
+                    <i class="fa-solid fa-trophy mr-1"></i>Best of Category
+                  </button>
+                </div>
+              </td>
             </tr>
           `;
         })
@@ -1614,7 +2079,7 @@
     window.exportParticipantAveragesCSV = function() {
       const summaries = computeParticipantSummaries();
       const rows = [
-        ["Project ID", "Innovation Title", "Presenter", "Category", "Mode", "Jury Count", "Individual Scores", "Average Score", "Official Medal"]
+        ["Project ID", "Innovation Title", "Presenter", "Category", "Mode", "Jury Count", "Individual Scores", "Average Score", "Official Medal", "Best of the Best", "Best of Category"]
       ];
       summaries.forEach((s) => {
         const indiv = s.evaluations.map((e) => `${e.juryId}=${e.totalScore}`).join(" | ");
@@ -1627,7 +2092,9 @@
           s.evaluations.length,
           `"${indiv}"`,
           s.averageScore !== null ? s.averageScore.toFixed(2) : "Pending",
-          s.medal
+          s.medal,
+          s.isBestOfBest ? "Yes" : "No",
+          s.isBestOfCategory ? "Yes" : "No"
         ]);
       });
       downloadCsvFile(rows, "iiDEX2027_Participant_Average_Scores.csv");
@@ -1663,7 +2130,7 @@
       showToast(`Exported ${filename}.`, "success");
     }
 
-    // Excel / CSV Bulk Import for Participants
+    // Excel / CSV Participant Import & Template Download
     window.downloadParticipantExcelTemplate = function() {
       if (!window.XLSX) {
         showToast("Excel library is still loading. Please try again in a moment.", "info");
@@ -1671,24 +2138,24 @@
       }
       const sampleRows = [
         {
-          "Project ID": "ENG-03",
-          "Title": "Autonomous Solar Panel Dust Cleaning Robot",
-          "Presenter": "Ali Bin Abu",
-          "Category": "Robotics & Automation",
+          "Project ID": "ENG-01",
+          "Title": "Smart Solar Microgrid Controller with AI Load Forecasting",
+          "Presenter": "Muhammad Hafiz Bin Roslan",
+          "Category": "Category 1: Green Technology",
           "Mode": "F2F"
         },
         {
-          "Project ID": "ICT-04",
-          "Title": "AI Flood Early Warning Mobile Dashboard",
-          "Presenter": "Siti Aminah Binti Ahmad",
-          "Category": "Smart Cities & IoT",
+          "Project ID": "ICT-02",
+          "Title": "Non-Invasive IoT Early Diabetic Foot Ulcer Screening Insole",
+          "Presenter": "Nur Aina Syahirah Binti Zulkifli",
+          "Category": "Category 2: Internet of Things (IoT)",
           "Mode": "Online"
         }
       ];
       const ws = window.XLSX.utils.json_to_sheet(sampleRows);
       const wb = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(wb, ws, "Participants");
-      window.XLSX.writeFile(wb, "iiDEX2027_Participants_Import_Template.xlsx");
+      window.XLSX.writeFile(wb, "iiDEX2027_Participants_Template.xlsx");
       showToast("Sample Excel template downloaded.", "success");
     };
 
@@ -1696,45 +2163,41 @@
       const file = event.target.files?.[0];
       if (!file) return;
       if (!window.XLSX) {
-        showToast("Excel parser library is still loading. Please try again.", "error");
+        showToast("Excel parser library is still loading. Please try again in a moment.", "error");
         return;
       }
-
       try {
-        const data = await file.arrayBuffer();
-        const workbook = window.XLSX.read(data, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const rows = window.XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
-
+        const buffer = await file.arrayBuffer();
+        const wb = window.XLSX.read(buffer, { type: "array" });
+        const sheetName = wb.SheetNames[0];
+        const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
         if (!rows.length) {
-          showToast("The uploaded Excel/CSV file is empty.", "error");
+          showToast("The uploaded spreadsheet appears to be empty.", "error");
           return;
         }
 
-        const getField = (row, keys) => {
-          for (const k of Object.keys(row)) {
-            const norm = k.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-            if (keys.includes(norm)) return String(row[k]).trim();
-          }
-          return "";
-        };
-
         const imported = [];
-        for (let i = 0; i < rows.length; i++) {
-          const r = rows[i];
-          const projectId = (getField(r, ["projectid", "id", "code", "projectcode", "no"]) || `IMP-${i + 1}`).toUpperCase();
-          const title = getField(r, ["title", "innovationtitle", "projecttitle", "project", "name"]);
-          if (!title) continue;
-          const presenter = getField(r, ["presenter", "teamleader", "leader", "student", "participant", "author"]) || "—";
-          const category = getField(r, ["category", "track", "field", "cluster"]) || "General";
-          const rawMode = getField(r, ["mode", "judgingmode", "type"]).toLowerCase();
+        for (const r of rows) {
+          const getCol = (keys) => {
+            for (const k of Object.keys(r)) {
+              const norm = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+              if (keys.includes(norm)) return String(r[k] ?? "").trim();
+            }
+            return "";
+          };
+          const projectId = getCol(["projectid", "id", "code", "projid"]).toUpperCase();
+          const title = getCol(["title", "innovationtitle", "projecttitle", "project"]);
+          const presenter = getCol(["presenter", "teamleader", "name", "author", "participant"]);
+          const category = getCol(["category", "cluster", "track", "field"]) || "General";
+          const rawMode = getCol(["mode", "judgingmode", "type", "session"]).toLowerCase();
           const mode = rawMode.includes("online") || rawMode.includes("virtual") ? "Online" : "F2F";
 
-          const existing = state.projects.find((p) => p.projectId.toLowerCase() === projectId.toLowerCase());
+          if (!projectId || !title) continue;
+          const existing = state.projects.find((p) => p.projectId === projectId);
           imported.push({
             projectId,
             title,
-            presenter,
+            presenter: presenter || "-",
             category,
             mode,
             assignedJuries: existing?.assignedJuries || []
@@ -1742,29 +2205,23 @@
         }
 
         if (!imported.length) {
-          showToast("No valid participant rows found. Ensure your file has a 'Title' column.", "error");
+          showToast("No valid rows found. Please include at least 'Project ID' and 'Title' columns.", "error");
           return;
         }
 
         state.projects = mergeByKey(state.projects, imported, "projectId");
         saveLocalBackup();
-
         if (db) {
           for (const proj of imported) {
-            try {
-              await setDoc(doc(db, "iidex_projects", proj.projectId), proj);
-            } catch (err) {
-              console.warn("Cloud import sync notice:", err);
-            }
+            try { await setDoc(doc(db, "iidex_projects", proj.projectId), proj); } catch (e) {}
           }
         }
-
         event.target.value = "";
         renderAdminWorkspace();
-        showToast(`Imported ${imported.length} participants! Use the dropdowns below to map juries.`, "success");
+        showToast(`Imported ${imported.length} participant(s). Use the dropdowns below to map juries.`, "success");
       } catch (err) {
         console.error("Excel import error:", err);
-        showToast("Unable to read Excel/CSV file. Please check the file format.", "error");
+        showToast("Failed to read Excel/CSV file. Please check the file format and try again.", "error");
       }
     };
 
@@ -1874,20 +2331,82 @@
       showToast(`Participant ${projectId} deleted.`, "info");
     };
 
-    window.assignJuryToProject = async function(projectId, juryId) {
-      if (!juryId) return;
-      const proj = state.projects.find((p) => p.projectId === projectId);
-      if (!proj) return;
-      if (!Array.isArray(proj.assignedJuries)) proj.assignedJuries = [];
-      if (!proj.assignedJuries.includes(juryId)) {
-        proj.assignedJuries.push(juryId);
-        saveLocalBackup();
-        if (db) {
-          try { await setDoc(doc(db, "iidex_projects", projectId), proj); } catch (e) {}
-        }
-        renderAdminParticipantsTable();
-        showToast(`Assigned ${juryId} to ${projectId}.`, "success");
+    const selectedParticipantIds = new Set();
+
+    function updateBulkDeleteButton() {
+      const btn = document.getElementById("btn-bulk-delete-participants");
+      const countEl = document.getElementById("selected-participants-count");
+      const selectAllCb = document.getElementById("cb-select-all-participants");
+      const count = selectedParticipantIds.size;
+      if (countEl) countEl.textContent = count;
+      if (btn) btn.classList.toggle("hidden", count === 0);
+      if (selectAllCb) {
+        selectAllCb.checked = state.projects.length > 0 && count === state.projects.length;
+        selectAllCb.indeterminate = count > 0 && count < state.projects.length;
       }
+    }
+
+    window.toggleParticipantSelection = function(projectId, isChecked) {
+      if (isChecked) {
+        selectedParticipantIds.add(projectId);
+      } else {
+        selectedParticipantIds.delete(projectId);
+      }
+      updateBulkDeleteButton();
+    };
+
+    window.toggleSelectAllParticipants = function(isChecked) {
+      selectedParticipantIds.clear();
+      if (isChecked) {
+        state.projects.forEach((p) => selectedParticipantIds.add(p.projectId));
+      }
+      document.querySelectorAll(".cb-participant-row").forEach((cb) => {
+        cb.checked = isChecked;
+      });
+      updateBulkDeleteButton();
+    };
+
+    window.confirmBulkDeleteParticipants = function() {
+      const count = selectedParticipantIds.size;
+      if (count === 0) return;
+      const previewIds = Array.from(selectedParticipantIds).slice(0, 8).join(", ");
+      const moreText = count > 8 ? ` and ${count - 8} more` : "";
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center gap-3 text-rose-600">
+            <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+            <h3 class="text-base font-black text-slate-900">Delete ${count} Selected Participant${count > 1 ? "s" : ""}?</h3>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            This will permanently remove <strong>${previewIds}${moreText}</strong> and their jury mappings from the system. This action cannot be undone.
+          </p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
+            <button type="button" onclick="executeBulkDeleteParticipants()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Yes, Delete ${count} Selected</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.executeBulkDeleteParticipants = async function() {
+      closeModal();
+      const idsToDelete = Array.from(selectedParticipantIds);
+      if (idsToDelete.length === 0) return;
+      const idSet = new Set(idsToDelete);
+      state.projects = state.projects.filter((p) => !idSet.has(p.projectId));
+      selectedParticipantIds.clear();
+      saveLocalBackup();
+      if (db) {
+        for (const pid of idsToDelete) {
+          try {
+            await deleteDoc(doc(db, "iidex_projects", pid));
+          } catch (err) {
+            console.warn("Cloud bulk delete notice:", pid, err);
+          }
+        }
+      }
+      renderAdminWorkspace();
+      showToast(`Deleted ${idsToDelete.length} participant(s).`, "info");
     };
 
     window.unassignJuryFromProject = async function(projectId, juryId) {
@@ -1906,35 +2425,49 @@
       const tbody = document.getElementById("admin-participants-tbody");
       if (!tbody) return;
 
+      // Clean up any stale selections that are no longer in state.projects
+      const validIds = new Set(state.projects.map((p) => p.projectId));
+      Array.from(selectedParticipantIds).forEach((id) => {
+        if (!validIds.has(id)) selectedParticipantIds.delete(id);
+      });
+
       if (state.projects.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-semibold">No participants added yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-semibold">No participants added yet.</td></tr>`;
+        updateBulkDeleteButton();
         return;
       }
 
       tbody.innerHTML = state.projects
         .map((proj) => {
+          const isChecked = selectedParticipantIds.has(proj.projectId);
           const assigned = proj.assignedJuries || [];
           const matchingJuries = state.juries.filter((j) => j.mode === proj.mode && !assigned.includes(j.juryId));
 
           const chips =
             assigned.length > 0
               ? assigned
-                  .map(
-                    (jId) =>
-                      `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-purple-50 text-[#6B1D7B] border border-purple-200 font-extrabold text-[11px] mr-1 mb-1">
+                  .map((jId) => {
+                    const jObj = state.juries.find((j) => j.juryId === jId);
+                    const expTip = jObj?.expertise ? ` title="${jObj.name} — ${jObj.expertise}"` : "";
+                    return `<span${expTip} class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-purple-50 text-[#6B1D7B] border border-purple-200 font-extrabold text-[11px] mr-1 mb-1">
                         ${jId}
                         <button type="button" onclick="unassignJuryFromProject('${proj.projectId}', '${jId}')" class="text-rose-500 hover:text-rose-700 font-black ml-0.5">&times;</button>
-                      </span>`
-                  )
+                      </span>`;
+                  })
                   .join("")
               : `<span class="text-slate-400 italic">No jury assigned</span>`;
 
           const options = matchingJuries
-            .map((j) => `<option value="${j.juryId}">${j.juryId} — ${j.name}</option>`)
+            .map((j) => `<option value="${j.juryId}">${j.juryId} — ${j.name}${j.expertise ? ` [${j.expertise}]` : ""}</option>`)
             .join("");
 
           return `
             <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-4 w-10">
+                <input type="checkbox" class="cb-participant-row w-4 h-4 rounded border-slate-300 text-[#6B1D7B] focus:ring-[#6B1D7B] cursor-pointer"
+                  ${isChecked ? "checked" : ""}
+                  onchange="toggleParticipantSelection('${proj.projectId}', this.checked)" />
+              </td>
               <td class="py-3 px-4 font-black text-slate-900">${proj.projectId}</td>
               <td class="py-3 px-4">
                 <div class="font-extrabold text-slate-900">${proj.title}</div>
@@ -1947,7 +2480,7 @@
               </td>
               <td class="py-3 px-4">${chips}</td>
               <td class="py-3 px-4">
-                <select onchange="assignJuryToProject('${proj.projectId}', this.value); this.value='';" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white max-w-[190px]">
+                <select onchange="assignJuryToProject('${proj.projectId}', this.value); this.value='';" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white max-w-[260px]">
                   <option value="">+ Add ${proj.mode} Jury...</option>
                   ${options}
                 </select>
@@ -1964,6 +2497,8 @@
           `;
         })
         .join("");
+
+      updateBulkDeleteButton();
     }
 
     function renderAdminJuriesDirectory() {
@@ -2045,6 +2580,9 @@
       };
       setVal("settings-score-visibility", s.scoreVisibility);
       setVal("settings-master-key", s.masterKey);
+      setVal("settings-gold-min", s.goldMin ?? 80);
+      setVal("settings-silver-min", s.silverMin ?? 70);
+      setVal("settings-bronze-min", s.bronzeMin ?? 60);
       setVal("settings-ref-no", s.refNo);
       setVal("settings-letter-date", s.letterDate);
       setVal("settings-judging-end", s.judgingEndDate);
@@ -2119,6 +2657,9 @@
     window.saveSystemConfig = async function() {
       state.settings.scoreVisibility = document.getElementById("settings-score-visibility").value;
       state.settings.masterKey = document.getElementById("settings-master-key").value.trim() || "IIDEX2027-MASTER";
+      state.settings.goldMin = parseFloat(document.getElementById("settings-gold-min")?.value ?? 80);
+      state.settings.silverMin = parseFloat(document.getElementById("settings-silver-min")?.value ?? 70);
+      state.settings.bronzeMin = parseFloat(document.getElementById("settings-bronze-min")?.value ?? 60);
       state.settings.refNo = document.getElementById("settings-ref-no").value.trim() || "UTEM.100-12/1/6(40)";
       state.settings.letterDate = document.getElementById("settings-letter-date").value.trim();
       updateOverlayPreviewLabels();
@@ -2131,8 +2672,8 @@
           console.warn("Settings saved locally; cloud sync pending:", err);
         }
       }
-      renderAdminJuriesDirectory();
-      showToast("System & appointment letter settings saved.", "success");
+      renderAdminWorkspace();
+      showToast("System, medal thresholds & appointment letter settings saved.", "success");
     };
 
     function compressImageToDataUrl(canvas, maxWidth = 1200, quality = 0.85) {
