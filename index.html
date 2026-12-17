@@ -2555,6 +2555,17 @@
           // Guarantee Word footer image renders cleanly even if docx-preview skips footer anchors
           const sectionEl = tempHost.querySelector("section.docx");
           if (sectionEl) {
+            // Hide any stray background "Perkara" line rendered out of flow
+            const allTextBlocks = Array.from(sectionEl.querySelectorAll("p, div"));
+            allTextBlocks.forEach((el) => {
+              if (
+                el.children.length === 0 &&
+                /^\s*perkara\s*:/i.test(el.textContent || "")
+              ) {
+                el.style.display = "none";
+              }
+            });
+
             const oldFooter = sectionEl.querySelector("footer");
             const hasVisibleFooterImg =
               oldFooter &&
@@ -2584,7 +2595,7 @@
                   if (mediaPath) break;
                 }
 
-                // 2. Fallback: pick the last non-header image in word/media/
+                // 2. Fallback: pick the last non-header image in word/media/ (or last image overall if multiple exist)
                 if (!mediaPath) {
                   const headerMedia = new Set();
                   const headerRelsKeys = Object.keys(zip.files).filter((k) =>
@@ -2604,6 +2615,8 @@
                   const nonHeaderMedia = allMedia.filter((k) => !headerMedia.has(k.toLowerCase()));
                   if (nonHeaderMedia.length > 0) {
                     mediaPath = nonHeaderMedia[nonHeaderMedia.length - 1];
+                  } else if (allMedia.length >= 2) {
+                    mediaPath = allMedia[allMedia.length - 1];
                   }
                 }
 
@@ -2621,9 +2634,9 @@
                   footerDiv.className = "iidex-injected-footer";
                   footerDiv.setAttribute(
                     "style",
-                    "display:block; width:100%; margin-top:auto; padding-top:14px; clear:both;"
+                    "display:block; width:100%; margin-top:auto; padding-top:14px; clear:both; position:relative; z-index:10; background:#ffffff;"
                   );
-                  footerDiv.innerHTML = `<img src="data:image/${mime};base64,${b64}" alt="Official Footer Banner" style="display:block; width:100%; max-width:100%; height:auto; margin:0 auto;" />`;
+                  footerDiv.innerHTML = `<img src="data:image/${mime};base64,${b64}" alt="Official Footer Banner" style="display:block; width:100%; max-width:100%; height:auto; margin:0 auto; position:relative; z-index:10;" />`;
                   sectionEl.appendChild(footerDiv);
                 }
               } catch (footerErr) {
