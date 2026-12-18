@@ -3272,7 +3272,7 @@
       }
     };
 
-    async function renderDocxIntoPreview(jury) {
+        async function renderDocxIntoPreview(jury) {
       const iframe = document.getElementById("docx-preview-iframe");
       const banner = document.getElementById("docx-loading-banner");
       if (!iframe) return;
@@ -3309,8 +3309,8 @@
           // Guarantee Word footer image renders cleanly even if docx-preview skips footer anchors
           const sectionEl = tempHost.querySelector("section.docx");
           if (sectionEl) {
-            // Hide any stray background "Perkara" line rendered out of flow
-            const allTextBlocks = Array.from(sectionEl.querySelectorAll("p, div"));
+            // 1. Hide stray background wording inside header/footer image wrappers and "Perkara:" background lines
+            const allTextBlocks = Array.from(sectionEl.querySelectorAll("p, div, span"));
             allTextBlocks.forEach((el) => {
               if (
                 el.children.length === 0 &&
@@ -3320,82 +3320,104 @@
               }
             });
 
-            const oldFooter = sectionEl.querySelector("footer");
-            const hasVisibleFooterImg =
-              oldFooter &&
-              Array.from(oldFooter.querySelectorAll("img")).some(
-                (img) => (img.getAttribute("src") || "").length > 50
-              );
-
-            if (!hasVisibleFooterImg) {
-              try {
-                const zip = await window.JSZip.loadAsync(buffer);
-                let mediaPath = "";
-
-                // 1. Check all footer*.xml.rels files
-                const footerRelsKeys = Object.keys(zip.files).filter((k) =>
-                  /^word\/_rels\/footer\d*\.xml\.rels$/i.test(k)
-                );
-                for (const footerRelsKey of footerRelsKeys) {
-                  const relsXml = await zip.file(footerRelsKey).async("string");
-                  for (const m of relsXml.matchAll(/Target="([^"]+)"/gi)) {
-                    let candidate = m[1].replace(/^(\.\.\/)+/, "").replace(/^\/+/, "");
-                    if (!candidate.toLowerCase().startsWith("word/")) candidate = `word/${candidate}`;
-                    if (zip.files[candidate] && /\.(png|jpe?g|gif|webp)$/i.test(candidate)) {
-                      mediaPath = candidate;
-                      break;
-                    }
-                  }
-                  if (mediaPath) break;
+            // 1b. Tighten only the empty spacer paragraphs between Fax line and "Our Ref:" line
+            const bodyPs = Array.from(sectionEl.querySelectorAll("p"));
+            const faxIdx = bodyPs.findIndex((p) => /Fax\s*:/i.test(p.textContent || ""));
+            const refIdx = bodyPs.findIndex((p) => /Our Ref\s*:/i.test(p.textContent || ""));
+            if (faxIdx >= 0 && refIdx > faxIdx + 1) {
+              for (let i = faxIdx + 1; i < refIdx; i++) {
+                if (!(bodyPs[i].textContent || "").trim()) {
+                  bodyPs[i].style.display = "none";
                 }
-
-                // 2. Fallback: pick the last non-header image in word/media/ (or last image overall if multiple exist)
-                if (!mediaPath) {
-                  const headerMedia = new Set();
-                  const headerRelsKeys = Object.keys(zip.files).filter((k) =>
-                    /^word\/_rels\/header\d*\.xml\.rels$/i.test(k)
-                  );
-                  for (const hk of headerRelsKeys) {
-                    const hXml = await zip.file(hk).async("string");
-                    for (const hm of hXml.matchAll(/Target="([^"]+)"/gi)) {
-                      let hc = hm[1].replace(/^(\.\.\/)+/, "").replace(/^\/+/, "");
-                      if (!hc.toLowerCase().startsWith("word/")) hc = `word/${hc}`;
-                      headerMedia.add(hc.toLowerCase());
-                    }
-                  }
-                  const allMedia = Object.keys(zip.files)
-                    .filter((k) => /^word\/media\/.+\.(png|jpe?g|gif|webp)$/i.test(k))
-                    .sort();
-                  const nonHeaderMedia = allMedia.filter((k) => !headerMedia.has(k.toLowerCase()));
-                  if (nonHeaderMedia.length > 0) {
-                    mediaPath = nonHeaderMedia[nonHeaderMedia.length - 1];
-                  } else if (allMedia.length >= 2) {
-                    mediaPath = allMedia[allMedia.length - 1];
-                  }
-                }
-
-                if (mediaPath && zip.files[mediaPath]) {
-                  const lower = mediaPath.toLowerCase();
-                  const mime =
-                    lower.endsWith(".jpg") || lower.endsWith(".jpeg")
-                      ? "jpeg"
-                      : lower.endsWith(".webp")
-                      ? "webp"
-                      : "png";
-                  const b64 = await zip.file(mediaPath).async("base64");
-                  if (oldFooter) oldFooter.remove();
-                  const footerDiv = document.createElement("div");
-                  footerDiv.className = "iidex-injected-footer";
-                  footerDiv.setAttribute(
-                    "style",
-                    "display:block; width:100%; margin-top:auto; padding-top:14px; clear:both; position:relative; z-index:10; background:#ffffff;"
-                  );
-                  footerDiv.innerHTML = `<img src="data:image/${mime};base64,${b64}" alt="Official Footer Banner" style="display:block; width:100%; max-width:100%; height:auto; margin:0 auto; position:relative; z-index:10;" />`;
-                  sectionEl.appendChild(footerDiv);
-                }
-              } catch (footerErr) {
-                console.warn("Footer image fallback notice:", footerErr);
               }
+            }
+            if (faxIdx >= 0) {
+              bodyPs[faxIdx].style.marginBottom = "6px"; // Adjust this value (e.g., "14px" or "18px") to add more space
+            }
+
+            // 2. Ensure header images sit cleanly on top with any background text hidden
+            const headerEl = sectionEl.querySelector("header");
+            if (headerEl) {
+              const headerImgs = headerEl.querySelectorAll("img");
+              if (headerImgs.length > 0) {
+                Array.from(headerEl.querySelectorAll("p, span")).forEach((node) => {
+                  const hasImg = node.querySelector("img") || node.tagName === "IMG";
+                  const txt = (node.textContent || "").trim();
+                  if (!hasImg && txt.length > 0 && /Universiti Teknikal|Hang Tuah Jaya|\+606 229 2000|www\.utem\.edu\.my/i.test(txt)) {
+                    node.style.visibility = "hidden";
+                  }
+                });
+              }
+            }
+
+            const oldFooter = sectionEl.querySelector("footer");
+            try {
+              const zip = await window.JSZip.loadAsync(buffer);
+              let mediaPath = "";
+
+              // Check all footer*.xml.rels files
+              const footerRelsKeys = Object.keys(zip.files).filter((k) =>
+                /^word\/_rels\/footer\d*\.xml\.rels$/i.test(k)
+              );
+              for (const footerRelsKey of footerRelsKeys) {
+                const relsXml = await zip.file(footerRelsKey).async("string");
+                for (const m of relsXml.matchAll(/Target="([^"]+)"/gi)) {
+                  let candidate = m[1].replace(/^(\.\.\/)+/, "").replace(/^\/+/, "");
+                  if (!candidate.toLowerCase().startsWith("word/")) candidate = `word/${candidate}`;
+                  if (zip.files[candidate] && /\.(png|jpe?g|gif|webp)$/i.test(candidate)) {
+                    mediaPath = candidate;
+                    break;
+                  }
+                }
+                if (mediaPath) break;
+              }
+
+              // Fallback: pick the last non-header image in word/media/
+              if (!mediaPath) {
+                const headerMedia = new Set();
+                const headerRelsKeys = Object.keys(zip.files).filter((k) =>
+                  /^word\/_rels\/header\d*\.xml\.rels$/i.test(k)
+                );
+                for (const hk of headerRelsKeys) {
+                  const hXml = await zip.file(hk).async("string");
+                  for (const hm of hXml.matchAll(/Target="([^"]+)"/gi)) {
+                    let hc = hm[1].replace(/^(\.\.\/)+/, "").replace(/^\/+/, "");
+                    if (!hc.toLowerCase().startsWith("word/")) hc = `word/${hc}`;
+                    headerMedia.add(hc.toLowerCase());
+                  }
+                }
+                const allMedia = Object.keys(zip.files)
+                  .filter((k) => /^word\/media\/.+\.(png|jpe?g|gif|webp)$/i.test(k))
+                  .sort();
+                const nonHeaderMedia = allMedia.filter((k) => !headerMedia.has(k.toLowerCase()));
+                if (nonHeaderMedia.length > 0) {
+                  mediaPath = nonHeaderMedia[nonHeaderMedia.length - 1];
+                } else if (allMedia.length >= 2) {
+                  mediaPath = allMedia[allMedia.length - 1];
+                }
+              }
+
+              if (mediaPath && zip.files[mediaPath]) {
+                const lower = mediaPath.toLowerCase();
+                const mime =
+                  lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+                    ? "jpeg"
+                    : lower.endsWith(".webp")
+                    ? "webp"
+                    : "png";
+                const b64 = await zip.file(mediaPath).async("base64");
+                if (oldFooter) oldFooter.remove();
+                const footerDiv = document.createElement("div");
+                footerDiv.className = "iidex-injected-footer";
+                footerDiv.setAttribute(
+                  "style",
+                  "display:block; width:100%; position:absolute; bottom:0; left:0; right:0; z-index:30; background:#ffffff; margin:0; padding:0;"
+                );
+                footerDiv.innerHTML = `<img src="data:image/${mime};base64,${b64}" alt="Official Footer Banner" style="display:block; width:100%; max-width:100%; height:auto; margin:0 auto;" />`;
+                sectionEl.appendChild(footerDiv);
+              }
+            } catch (footerErr) {
+              console.warn("Footer image fallback notice:", footerErr);
             }
           }
 
@@ -3405,78 +3427,58 @@
             <head>
               <meta charset="UTF-8" />
               <style>
+                @page {
+                  size: A4 portrait;
+                  margin: 0;
+                }
                 html, body {
                   margin: 0;
                   padding: 0;
                   background: #e2e8f0;
-                  display: flex;
-                  justify-content: center;
                 }
                 .docx-wrapper {
                   background: #e2e8f0 !important;
-                  padding: 20px 12px !important;
+                  padding: 16px !important;
                   display: flex !important;
                   flex-direction: column !important;
                   align-items: center !important;
-                  width: 100% !important;
-                  box-sizing: border-box !important;
                 }
                 .docx-wrapper > section.docx {
+                  width: 210mm !important;
+                  min-height: 297mm !important;
+                  padding-top: 8mm !important;
+                  padding-bottom: 28mm !important;
                   margin: 0 auto 16px auto !important;
                   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
                   background: #ffffff !important;
-                  max-width: 100% !important;
-                  display: flex !important;
-                  flex-direction: column !important;
-                  min-height: 297mm !important;
+                  position: relative !important;
                   box-sizing: border-box !important;
                 }
-                .docx-wrapper > section.docx p {
-                  margin-top: 2px !important;
-                  margin-bottom: 4px !important;
-                  line-height: 1.18 !important;
-                }
-                .docx-wrapper > section.docx > header {
-                  order: -1 !important;
-                  width: 100% !important;
-                  flex-shrink: 0 !important;
-                }
-                .docx-wrapper > section.docx > article,
-                .docx-wrapper > section.docx > div:not(.iidex-injected-footer) {
-                  order: 1 !important;
-                  width: 100% !important;
-                }
-                .docx-wrapper > section.docx > footer,
                 .iidex-injected-footer {
-                  order: 999 !important;
                   display: block !important;
                   width: 100% !important;
-                  margin-top: auto !important;
-                  padding-top: 10px !important;
-                  flex-shrink: 0 !important;
-                  overflow: visible !important;
-                  position: relative !important;
-                  clear: both !important;
+                  position: absolute !important;
+                  bottom: 0 !important;
+                  left: 0 !important;
+                  right: 0 !important;
+                  z-index: 20 !important;
+                  background: #ffffff !important;
                 }
-                .docx-wrapper > section.docx > footer img,
-                .docx-wrapper > section.docx > footer svg,
                 .iidex-injected-footer img {
-                  position: static !important;
+                  display: block !important;
                   width: 100% !important;
-                  max-width: 100% !important;
                   height: auto !important;
                   margin: 0 auto !important;
-                  display: block !important;
-                  background: transparent !important;
-                  visibility: visible !important;
-                  opacity: 1 !important;
                 }
                 @media print {
                   html, body, .docx-wrapper {
                     background: #ffffff !important;
                     padding: 0 !important;
+                    margin: 0 !important;
                   }
                   .docx-wrapper > section.docx {
+                    width: 210mm !important;
+                    min-height: 297mm !important;
                     box-shadow: none !important;
                     margin: 0 !important;
                     page-break-after: always;
