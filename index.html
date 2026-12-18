@@ -2221,7 +2221,51 @@
       });
       downloadCsvFile(rows, "iiDEX2027_Raw_Jury_Evaluations.csv");
     };
+    window.exportRegisteredJuriesCSV = function() {
+      if (!state.juries.length) {
+        showToast("No registered juries to export yet.", "info");
+        return;
+      }
+      const rows = [
+        [
+          "Jury ID",
+          "Full Name",
+          "Email",
+          "Phone (WhatsApp)",
+          "Institution",
+          "Faculty / Department",
+          "Area of Expertise",
+          "Mode",
+          "Unique Ref No.",
+          "UTeM Staff",
+          "Email Confirmed",
+          "Assigned Projects Count",
+          "Registered At"
+        ]
+      ];
+      state.juries.forEach((j) => {
+        const assignedCount = getJuryAssignedCount(j.juryId);
+        const refNo = getUniqueJuryReferenceNumber(j);
+        rows.push([
+          j.juryId,
+          `"${(j.name || "").replace(/"/g, '""')}"`,
+          `"${(j.email || "").replace(/"/g, '""')}"`,
+          `"${(j.phone || "").replace(/"/g, '""')}"`,
+          `"${(j.institution || "").replace(/"/g, '""')}"`,
+          `"${(j.faculty || "").replace(/"/g, '""')}"`,
+          `"${(j.expertise || "").replace(/"/g, '""')}"`,
+          j.mode || "",
+          `"${refNo}"`,
+          j.isUtemStaff ? "Yes" : "No",
+          j.emailConfirmed === false ? "Pending" : "Confirmed",
+          assignedCount,
+          j.registeredAt || ""
+        ]);
+      });
+      downloadCsvFile(rows, "iiDEX2027_Registered_Juries_Directory.csv");
+    };
 
+    
     function downloadCsvFile(rows, filename) {
       const csvContent = rows.map((r) => r.join(",")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
