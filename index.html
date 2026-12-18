@@ -786,7 +786,24 @@
           </div>
           <p class="text-[10px] text-slate-500">Scores below Bronze minimum are awarded a <strong>Certificate</strong>.</p>
         </div>
-
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <div class="text-xs font-black text-slate-900 uppercase tracking-wider">Jury Registration Quotas</div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Max F2F</label>
+              <input type="number" id="settings-max-f2f" min="1" value="50" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-black text-center" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Max Online</label>
+              <input type="number" id="settings-max-online" min="1" value="50" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-black text-center" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-rose-700 mb-1">External F2F</label>
+              <input type="number" id="settings-max-ext-f2f" min="0" value="20" class="w-full px-2.5 py-2 rounded-xl border border-rose-200 bg-rose-50/40 text-xs font-black text-center" />
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500">Registration automatically stops once a mode or external F2F limit is reached.</p>
+        </div>
         <button type="button" onclick="saveSystemConfig()" class="w-full py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-slate-900 text-white text-xs font-extrabold shadow-xs">
           Save System Settings
         </button>
@@ -1082,6 +1099,9 @@
         goldMin: 80,
         silverMin: 70,
         bronzeMin: 60,
+        maxJuryF2F: 50,
+        maxJuryOnline: 50,
+        maxExternalF2F: 20,
         refNo: "UTEM.100-12/1/6(40)",
         letterDate: "19 Mei 2027 / 12 Zulhijjah 1448H",
         judgingEndDate: "31 Mei 2027",
@@ -1477,6 +1497,24 @@
         return;
       }
 
+      // Check Jury Registration Quotas
+      const maxF2F = Number(state.settings.maxJuryF2F ?? 50);
+      const maxOnline = Number(state.settings.maxJuryOnline ?? 50);
+      const maxExtF2F = Number(state.settings.maxExternalF2F ?? 20);
+
+      const f2fCount = state.juries.filter((j) => j.mode === "F2F" || j.mode === "Both").length;
+      const onlineCount = state.juries.filter((j) => j.mode === "Online" || j.mode === "Both").length;
+      const extF2FCount = state.juries.filter((j) => (j.mode === "F2F" || j.mode === "Both") && !j.isUtemStaff).length;
+
+      if ((mode === "F2F" || mode === "Both") && f2fCount >= maxF2F) {
+        showToast(`F2F jury quota is full (${maxF2F}/${maxF2F}). Please select Online mode instead.`, "error");
+        return;
+      }
+      if ((mode === "Online" || mode === "Both") && onlineCount >= maxOnline) {
+        showToast(`Online jury quota is full (${maxOnline}/${maxOnline}). Please select F2F mode instead.`, "error");
+        return;
+      }
+      
       const prefix = mode === "F2F" ? "JF" : "JO";
       const existingCount = state.juries.filter((j) => j.mode === mode).length;
       const juryId = `${prefix}${existingCount + 1}`;
@@ -2843,6 +2881,9 @@
       setVal("settings-gold-min", s.goldMin ?? 80);
       setVal("settings-silver-min", s.silverMin ?? 70);
       setVal("settings-bronze-min", s.bronzeMin ?? 60);
+      setVal("settings-max-f2f", s.maxJuryF2F ?? 50);
+      setVal("settings-max-online", s.maxJuryOnline ?? 50);
+      setVal("settings-max-ext-f2f", s.maxExternalF2F ?? 20);
       setVal("settings-ref-no", s.refNo);
       setVal("settings-letter-date", s.letterDate);
       setVal("settings-judging-end", s.judgingEndDate);
@@ -2921,6 +2962,9 @@
       state.settings.goldMin = parseFloat(document.getElementById("settings-gold-min")?.value ?? 80);
       state.settings.silverMin = parseFloat(document.getElementById("settings-silver-min")?.value ?? 70);
       state.settings.bronzeMin = parseFloat(document.getElementById("settings-bronze-min")?.value ?? 60);
+      state.settings.maxJuryF2F = parseInt(document.getElementById("settings-max-f2f")?.value ?? 50, 10);
+      state.settings.maxJuryOnline = parseInt(document.getElementById("settings-max-online")?.value ?? 50, 10);
+      state.settings.maxExternalF2F = parseInt(document.getElementById("settings-max-ext-f2f")?.value ?? 20, 10);
       state.settings.refNo = document.getElementById("settings-ref-no").value.trim() || "UTEM.100-12/1/6(40)";
       state.settings.letterDate = document.getElementById("settings-letter-date").value.trim();
       updateOverlayPreviewLabels();
