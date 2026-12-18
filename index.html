@@ -2512,7 +2512,21 @@
       renderAdminWorkspace();
       showToast(`Deleted ${idsToDelete.length} participant(s).`, "info");
     };
-
+    window.assignJuryToProject = async function(projectId, juryId) {
+      if (!juryId) return;
+      const proj = state.projects.find((p) => p.projectId === projectId);
+      if (!proj) return;
+      if (!Array.isArray(proj.assignedJuries)) proj.assignedJuries = [];
+      if (!proj.assignedJuries.includes(juryId)) {
+        proj.assignedJuries.push(juryId);
+        saveLocalBackup();
+        if (db) {
+          try { await setDoc(doc(db, "iidex_projects", projectId), proj); } catch (e) {}
+        }
+        renderAdminParticipantsTable();
+        showToast(`Assigned ${juryId} to ${projectId}.`, "success");
+      }
+    }
     window.unassignJuryFromProject = async function(projectId, juryId) {
       const proj = state.projects.find((p) => p.projectId === projectId);
       if (!proj || !Array.isArray(proj.assignedJuries)) return;
