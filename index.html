@@ -1542,8 +1542,16 @@
       }
       
       const prefix = mode === "F2F" ? "JF" : "JO";
-      const existingCount = state.juries.filter((j) => j.mode === mode).length;
-      const juryId = `${prefix}${existingCount + 1}`;
+      // Find the highest existing number for this prefix (e.g. JF42 -> next is JF43, even if an earlier JF was deleted)
+      const usedNums = state.juries
+        .filter((j) => String(j.juryId || "").toUpperCase().startsWith(prefix))
+        .map((j) => parseInt(String(j.juryId).replace(prefix, ""), 10))
+        .filter((n) => !isNaN(n));
+      let nextNum = usedNums.length > 0 ? Math.max(...usedNums) + 1 : 1;
+      while (state.juries.some((j) => String(j.juryId || "").toLowerCase() === `${prefix}${nextNum}`.toLowerCase())) {
+        nextNum++;
+      }
+      const juryId = `${prefix}${nextNum}`;
       const password = generateUniquePassword(prefix);
 
       const newJury = {
