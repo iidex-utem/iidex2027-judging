@@ -469,6 +469,12 @@
               </div>
               <div id="eval-project-title" class="text-xs sm:text-sm font-black text-slate-900 mt-1">Innovation Title</div>
               <div id="eval-project-presenter" class="text-[11px] text-slate-600 font-medium">Presenter</div>
+              <div id="eval-project-video-wrapper" class="hidden shrink-0">
+              <a id="eval-project-video-link" href="#" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
+                <i class="fa-solid fa-circle-play text-sm"></i> Watch Pitch Video
+              </a>
+            </div>
             </div>
           </div>
 
@@ -669,6 +675,10 @@
                 <option value="Online">Online</option>
               </select>
             </div>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-12">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pitch / Demo Video Link <span class="font-normal text-slate-400">(Optional — shown to Online Jury before scoring)</span></label>
+            <input type="url" id="proj-video-url" placeholder="https://www.youtube.com/watch?v=... or Google Drive / OneDrive link" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div class="sm:col-span-2 lg:col-span-12 flex justify-end">
             <button type="submit" id="btn-save-participant" class="px-5 py-2.5 rounded-xl bg-[#6B1D7B] hover:bg-[#551562] text-white text-xs font-extrabold shadow-xs">
@@ -1981,6 +1991,18 @@
       document.getElementById("eval-project-category").textContent = project.category;
       document.getElementById("eval-project-title").textContent = project.title;
       document.getElementById("eval-project-presenter").textContent = `Presenter: ${project.presenter}`;
+      const videoWrap = document.getElementById("eval-project-video-wrapper");
+      const videoLink = document.getElementById("eval-project-video-link");
+      if (videoWrap && videoLink) {
+        const url = (project.videoUrl || "").trim();
+        if (url) {
+          videoLink.href = url.startsWith("http") ? url : `https://${url}`;
+          videoWrap.classList.remove("hidden");
+        } else {
+          videoLink.href = "#";
+          videoWrap.classList.add("hidden");
+        }
+      }
 
       const isVisible = state.settings.scoreVisibility === "visible";
       document.getElementById("eval-live-score-box").classList.toggle("hidden", !isVisible);
@@ -2415,6 +2437,7 @@
           const category = getCol(["category", "cluster", "track", "field"]) || "General";
           const rawMode = getCol(["mode", "judgingmode", "type", "session"]).toLowerCase();
           const mode = rawMode.includes("online") || rawMode.includes("virtual") ? "Online" : "F2F";
+          const videoUrl = getCol(["videolink", "video", "videourl", "pitchvideo", "link", "url"]);
 
           if (!projectId || !title) continue;
           const existing = state.projects.find((p) => p.projectId === projectId);
@@ -2424,6 +2447,7 @@
             presenter: presenter || "-",
             category,
             mode,
+            videoUrl,
             assignedJuries: existing?.assignedJuries || []
           });
         }
@@ -2458,6 +2482,7 @@
       const presenter = document.getElementById("proj-presenter").value.trim();
       const category = document.getElementById("proj-category").value.trim();
       const mode = document.getElementById("proj-mode").value;
+      const videoUrl = (document.getElementById("proj-video-url")?.value || "").trim();
 
       let existingAssignments = [];
       if (originalId) {
@@ -2477,6 +2502,7 @@
         presenter,
         category,
         mode,
+        videoUrl,
         assignedJuries: existingAssignments
       };
 
@@ -2505,6 +2531,8 @@
       document.getElementById("proj-presenter").value = proj.presenter;
       document.getElementById("proj-category").value = proj.category;
       document.getElementById("proj-mode").value = proj.mode;
+      const videoEl = document.getElementById("proj-video-url");
+      if (videoEl) videoEl.value = proj.videoUrl || "";
       document.getElementById("participant-form-heading").textContent = `Edit Participant (${proj.projectId})`;
       document.getElementById("btn-cancel-edit-participant").classList.remove("hidden");
       document.getElementById("btn-save-participant").innerHTML = `<i class="fa-solid fa-check mr-1"></i> Update Participant`;
@@ -2517,6 +2545,8 @@
       document.getElementById("proj-presenter").value = "";
       document.getElementById("proj-category").value = "";
       document.getElementById("proj-mode").value = "F2F";
+      const videoEl = document.getElementById("proj-video-url");
+      if (videoEl) videoEl.value = "";
       document.getElementById("participant-form-heading").textContent = "Add New Participant / Project";
       document.getElementById("btn-cancel-edit-participant").classList.add("hidden");
       document.getElementById("btn-save-participant").innerHTML = `<i class="fa-solid fa-plus mr-1"></i> Save Participant Project`;
