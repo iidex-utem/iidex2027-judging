@@ -1535,6 +1535,11 @@
         showToast(`Online jury quota is full (${maxOnline}/${maxOnline}). Please select F2F mode instead.`, "error");
         return;
       }
+
+      if ((mode === "F2F" || mode === "Both") && !isUtemStaff && extF2FCount >= maxExtF2F) {
+        showToast(`External (non-UTeM) F2F jury quota is full (${maxExtF2F}/${maxExtF2F}). Please select Online mode instead.`, "error");
+        return;
+      }
       
       const prefix = mode === "F2F" ? "JF" : "JO";
       const existingCount = state.juries.filter((j) => j.mode === mode).length;
