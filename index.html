@@ -409,6 +409,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="openJuryProfileModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold flex items-center gap-2 shadow-xs transition">
+          <i class="fa-solid fa-user-pen text-[#6B1D7B]"></i> Edit Profile / Password
+        </button>
         <button type="button" onclick="openAppointmentLetter()" class="px-4 py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-2 shadow-xs transition">
           <i class="fa-solid fa-file-signature text-amber-400"></i> Official Appointment Letter
         </button>
@@ -716,9 +719,22 @@
           <h3 class="text-sm font-black text-slate-900">Registered Juries Directory (Confidential)</h3>
           <p class="text-[11px] text-slate-500">Private directory of registered F2F and Online panel members. Hidden from the public landing page.</p>
         </div>
-        <button type="button" onclick="exportRegisteredJuriesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs shrink-0 transition">
-          <i class="fa-solid fa-file-csv"></i> Export Juries CSV / Excel
-        </button>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <select id="filter-jury-mode" onchange="renderAdminJuriesDirectory()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option value="ALL">All Modes</option>
+            <option value="F2F">F2F Only</option>
+            <option value="Online">Online Only</option>
+            <option value="Both">Both (Hybrid)</option>
+          </select>
+          <select id="filter-jury-institution" onchange="renderAdminJuriesDirectory()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option value="ALL">All Institutions</option>
+            <option value="UTEM">UTeM Staff Only</option>
+            <option value="EXTERNAL">External / Non-UTeM</option>
+          </select>
+          <button type="button" onclick="exportRegisteredJuriesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition">
+            <i class="fa-solid fa-file-csv"></i> Export Juries CSV / Excel
+          </button>
+        </div>
       </div>          
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
@@ -2750,12 +2766,23 @@
     function renderAdminJuriesDirectory() {
       const tbody = document.getElementById("admin-juries-tbody");
       if (!tbody) return;
-      if (state.juries.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-semibold">No juries have registered yet.</td></tr>`;
+      const modeFilter = document.getElementById("filter-jury-mode")?.value || "ALL";
+      const instFilter = document.getElementById("filter-jury-institution")?.value || "ALL";
+
+      const filteredJuries = state.juries.filter((j) => {
+        if (modeFilter !== "ALL" && j.mode !== modeFilter) return false;
+        const isUtem = Boolean(j.isUtemStaff) || /utem|universiti teknik(al)? malaysia melaka/i.test(j.institution || "");
+        if (instFilter === "UTEM" && !isUtem) return false;
+        if (instFilter === "EXTERNAL" && isUtem) return false;
+        return true;
+      });
+
+      if (filteredJuries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-semibold">No juries match the selected filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = state.juries
+      tbody.innerHTML = filteredJuries
         .map((j) => {
           const refNo = getUniqueJuryReferenceNumber(j);
           return `
@@ -3599,7 +3626,95 @@
         }
       }
     }
+    window.openJuryProfileModal = function() {
+      const jury = getActiveJuryProfile();
+      if (!jury) return;
+      if (state.currentUser?.isDemo) {
+        showToast("Profile editing is disabled in Demo Mode.", "info");
+        return;
+      }
+      openModal(`
+        <div class="p-6 sm:p-8 max-w-lg mx-auto w-full overflow-y-auto space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-lg font-black text-slate-900">Edit Jury Profile &amp; Password</h3>
+              <p class="text-xs text-slate-500">Jury ID: <strong class="text-[#6B1D7B]">${jury.juryId}</strong></p>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">&times;</button>
+          </div>
 
+          <form onsubmit="saveJuryProfileUpdate(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (with Title)</label>
+              <input type="text" id="edit-jury-name" required value="${(jury.name || "").replace(/"/g, "&quot;")}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Official Email</label>
+                <input type="email" id="edit-jury-email" required value="${(jury.email || "").replace(/"/g, "&quot;")}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Phone (WhatsApp)</label>
+                <input type="text" id="edit-jury-phone" required value="${(jury.phone || "").replace(/"/g, "&quot;")}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Institution / Organization</label>
+              <input type="text" id="edit-jury-institution" required value="${(jury.institution || "").replace(/"/g, "&quot;")}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Faculty / Department</label>
+              <input type="text" id="edit-jury-faculty" required value="${(jury.faculty || "").replace(/"/g, "&quot;")}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="pt-2 border-t border-slate-200">
+              <label class="block text-xs font-bold text-slate-700 mb-1">New Password <span class="font-normal text-slate-400">(Leave blank to keep current password)</span></label>
+              <input type="password" id="edit-jury-new-password" minlength="4" placeholder="Enter new password (min. 4 characters)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="flex justify-end gap-2 pt-3">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[#6B1D7B] hover:bg-[#551562] text-white text-xs font-extrabold shadow-xs">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    window.saveJuryProfileUpdate = async function(event) {
+      event.preventDefault();
+      const jury = getActiveJuryProfile();
+      if (!jury) return;
+
+      jury.name = document.getElementById("edit-jury-name").value.trim();
+      jury.email = document.getElementById("edit-jury-email").value.trim().toLowerCase();
+      jury.phone = document.getElementById("edit-jury-phone").value.trim();
+      jury.institution = document.getElementById("edit-jury-institution").value.trim();
+      jury.faculty = document.getElementById("edit-jury-faculty").value.trim();
+
+      const newPassword = document.getElementById("edit-jury-new-password").value;
+      if (newPassword && newPassword.trim().length >= 4) {
+        jury.password = newPassword.trim();
+      }
+
+      state.currentUser.name = jury.name;
+      state.currentUser.email = jury.email;
+      saveLocalBackup();
+
+      if (db) {
+        try {
+          await setDoc(doc(db, "iidex_juries", jury.juryId), jury);
+        } catch (err) {
+          console.warn("Saved profile locally; cloud sync pending:", err);
+        }
+      }
+
+      closeModal();
+      showScreen("jury");
+      renderJuryWorkspace();
+      showToast("Profile updated successfully!", "success");
+    };
+    
     window.openAppointmentLetter = async function() {
       const jury = getActiveJuryProfile();
       if (!jury) return;
