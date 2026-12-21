@@ -2763,7 +2763,7 @@
       updateBulkDeleteButton();
     }
 
-    function renderAdminJuriesDirectory() {
+    window.renderAdminJuriesDirectory = function() {
       const tbody = document.getElementById("admin-juries-tbody");
       if (!tbody) return;
       const modeFilter = document.getElementById("filter-jury-mode")?.value || "ALL";
