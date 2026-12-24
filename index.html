@@ -1189,7 +1189,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.juries)) state.juries = mergeByKey(state.juries, parsed.juries, "juryId");
+        if (Array.isArray(parsed.juries)) state.juries = mergeByKey(state.juries, parsed.juries, "email");
         if (Array.isArray(parsed.admins)) state.admins = mergeByKey(state.admins, parsed.admins, "email");
         if (Array.isArray(parsed.projects) && parsed.projects.length) {
           state.projects = mergeByKey(state.projects, parsed.projects, "projectId");
@@ -1231,7 +1231,7 @@
           const list = [];
           snap.forEach((d) => list.push(d.data()));
           if (list.length) {
-            state.juries = mergeByKey(state.juries, list, "juryId");
+            state.juries = mergeByKey(state.juries, list, "email");
             saveLocalBackup();
             refreshActiveView();
           }
@@ -1456,6 +1456,12 @@
     };
 
     window.selectEvaluationMode = function(mode) {
+      const maxOnline = Number(state.settings.maxJuryOnline ?? 50);
+      const onlineCount = state.juries.filter((j) => j.mode === "Online" || j.mode === "Both").length;
+      if (mode === "Online" && (maxOnline <= 0 || onlineCount >= maxOnline)) {
+        showToast("Online jury registration is currently closed (quota full).", "error");
+        return;
+      }  
       const modeInput = document.getElementById("reg-jury-mode");
       const btnF2F = document.getElementById("btn-mode-f2f");
       const btnOnline = document.getElementById("btn-mode-online");
@@ -1490,7 +1496,8 @@
       saveLocalBackup();
       if (db) {
         try {
-          await setDoc(doc(db, "iidex_juries", juryId), jury);
+          const emailDocId = jury.email.toLowerCase().replace(/[^a-z0-9]/g, "_");
+          await setDoc(doc(db, "iidex_juries", emailDocId), jury);
         } catch (err) {
           console.warn("Saved email confirmation locally; cloud sync pending:", err);
         }
@@ -1584,7 +1591,8 @@
 
       if (db) {
         try {
-          await setDoc(doc(db, "iidex_juries", juryId), newJury);
+          const emailDocId = newJury.email.toLowerCase().replace(/[^a-z0-9]/g, "_");
+          await setDoc(doc(db, "iidex_juries", emailDocId), newJury);
         } catch (err) {
           console.warn("Saved jury locally; cloud sync pending:", err);
         }
@@ -2900,7 +2908,11 @@
       saveLocalBackup();
       if (db) {
         try {
-          await deleteDoc(doc(db, "iidex_juries", juryId));
+          const juryToDelete = state.juries.find((j) => j.juryId === juryId);
+          const docId = juryToDelete?.email
+          ? juryToDelete.email.toLowerCase().replace(/[^a-z0-9]/g, "_")
+          : juryId;
+          await deleteDoc(doc(db, "iidex_juries", docId));
           for (const proj of updatedProjects) {
             await setDoc(doc(db, "iidex_projects", proj.projectId), proj);
           }
@@ -3751,7 +3763,8 @@
 
       if (db) {
         try {
-          await setDoc(doc(db, "iidex_juries", jury.juryId), jury);
+          const emailDocId = jury.email.toLowerCase().replace(/[^a-z0-9]/g, "_");
+          await setDoc(doc(db, "iidex_juries", emailDocId), jury);
         } catch (err) {
           console.warn("Saved profile locally; cloud sync pending:", err);
         }
